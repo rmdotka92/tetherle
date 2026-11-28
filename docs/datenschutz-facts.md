@@ -1,17 +1,17 @@
-# Datenschutz fact sheet — loandle.com
+# Datenschutz fact sheet — tetherle.com
 
 **Pages:** `templates/datenschutz.html` (German, binding) and
 `templates/privacy.html` (English, sentence-by-sentence translation). Change
 both together. Both were adapted from Halfle's pages on 2026-11-27.
 
 Everything the site does with personal data, taken from the code and config
-on 2026-11-27. Loandle runs the same stack as Halfle, on its own droplet,
+on 2026-11-27. Tetherle runs the same stack as Halfle, on its own droplet,
 and logs players in through login.dharamgames.com from day one (no Supabase,
 never had one). Use it to answer the questions in a privacy-policy generator
 (e.g. datenschutz-generator.de), or hand it to a lawyer. **Update it whenever
 a new service is added** (AdSense will be the next big one).
 
-Regions: pick the same ones as Halfle when creating Loandle's droplet,
+Regions: pick the same ones as Halfle when creating Tetherle's droplet,
 R2 bucket and Sentry project, and confirm
 them in each dashboard. Everything that
 stores data is in the EU; the companies themselves are mostly US-based, so
@@ -62,7 +62,7 @@ No tracking, advertising or analytics cookies. All are technically necessary
 | `ld_sso` | cookie | only during the round trip to login.dharamgames.com: random state + the page to return to | 10 minutes |
 | `dg_checked` | cookie | the silent "already logged in at dharamgames?" check was done | 12 hours |
 | `ld_theme` | localStorage | light/dark mode choice | until cleared |
-| `loandle-help-seen`, `loandle-pour-intro` | localStorage | How to play / the pour explainer already seen, so they don't pop up again | until cleared |
+| `tetherle-help-seen`, `tetherle-pour-intro` | localStorage | How to play / the pour explainer already seen, so they don't pop up again | until cleared |
 
 ## 5. Playing without an account
 
@@ -108,7 +108,7 @@ session still exists.
 ## 8. Visitor analytics
 
 - **Umami**, self-hosted on our own DigitalOcean server in Frankfurt
-  (stats.dharamgames.com); the script is served from loandle.com itself.
+  (stats.dharamgames.com); the script is served from tetherle.com itself.
 - No cookies, nothing stored on the device. IP address only used to determine
   the country, not stored. Visitor hash rotates daily (no recognition from one
   day to the next). Counts pageviews and a few events (puzzle started /

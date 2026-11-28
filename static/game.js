@@ -1,4 +1,4 @@
-/* Loandle play page. The server owns the game (daily.py, game.py): every
+/* Tetherle play page. The server owns the game (daily.py, game.py): every
    guess and the pour are requests, and each answer carries the whole new
    state, which this file draws. The answers never reach the page before the
    game is over; the colours, the pour's locked letters and what fell away
@@ -525,9 +525,9 @@
   function maybePourIntro() {
     if (state.over) return;
     let n = 0;
-    try { n = Number(localStorage.getItem("loandle-pour-intro") || 0); } catch (e) { return; }
+    try { n = Number(localStorage.getItem("tetherle-pour-intro") || 0); } catch (e) { return; }
     if (n >= 2) return;
-    try { localStorage.setItem("loandle-pour-intro", String(n + 1)); } catch (e) {}
+    try { localStorage.setItem("tetherle-pour-intro", String(n + 1)); } catch (e) {}
     openDialog("pour-help");
   }
 
@@ -547,7 +547,7 @@
   function shareText() {
     const sq = { correct: "🟩", present: "🟨", absent: "⬛" };
     const p = state.pour;
-    const lines = ["Loandle " + label() + (p ? " 💧" : "")];
+    const lines = ["Tetherle " + label() + (p ? " 💧" : "")];
     for (let g = 0; g < 2; g++) {
       const gs = state.guesses[g];
       if (g === 1 && !gs.length) { lines.push("Word 2 not reached"); break; }
@@ -558,7 +558,7 @@
         lines.push(l);
       });
     }
-    lines.push("loandle.com");
+    lines.push("tetherle.com");
     return lines.join("\n");
   }
 
@@ -613,7 +613,7 @@
 
   function countdown(box) {
     const line = el("p", "countdown");
-    line.appendChild(el("span", "countdown-label", "Next Loandle in"));
+    line.appendChild(el("span", "countdown-label", "Next Tetherle in"));
     const clock = el("span", "countdown-clock");
     line.appendChild(clock);
     box.appendChild(line);
@@ -640,7 +640,7 @@
     if (state.mode !== "daily") return;
     if (state.new_puzzle_ready) {
       const line = el("p", "countdown");
-      const a = el("a", "", "Play today's Loandle");
+      const a = el("a", "", "Play today's Tetherle");
       a.href = "/";
       line.appendChild(a);
       box.appendChild(line);
@@ -698,7 +698,7 @@
     shareBox(body);
     const more = el("p", "dg-more", "More daily puzzles at ");
     const hub = el("a", "", "dharamgames.com");
-    hub.href = "https://dharamgames.com/?utm_source=loandle&utm_medium=result";
+    hub.href = "https://dharamgames.com/?utm_source=tetherle&utm_medium=result";
     more.appendChild(hub);
     body.appendChild(more);
     showStats(body);

@@ -51,7 +51,7 @@ log = logging.getLogger("auth")
 
 COOKIE_NAME = "ld_user"
 COOKIE_MAX_AGE = 60 * 60 * 24 * 365  # 1 year, matches identity.py's pid cookie
-_SALT = "loandle-account"
+_SALT = "tetherle-account"
 
 # How often a logged-in device's central session is checked, and how soon to
 # ask again when the login site couldn't be reached.

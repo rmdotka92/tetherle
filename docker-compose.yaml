@@ -1,28 +1,28 @@
 services:
   web:
     build: .
-    container_name: loandle_app
+    container_name: tetherle_app
     restart: always
     env_file:
       - path: .env
         required: false
     environment:
       # Talk to the db container. Password comes from .env (DB_PASSWORD);
-      # defaults to "loandle" for local dev when .env is absent.
-      - DATABASE_URL=postgresql://loandle:${DB_PASSWORD:-loandle}@db:5432/loandle_db
+      # defaults to "tetherle" for local dev when .env is absent.
+      - DATABASE_URL=postgresql://tetherle:${DB_PASSWORD:-tetherle}@db:5432/tetherle_db
       # Daily-puzzle rollover offset (from .env).
       - PUZZLE_UTC_OFFSET_HOURS=${PUZZLE_UTC_OFFSET_HOURS:-2}
       # Any puzzle by number + a Next button (daily.py). false = daily only.
       # Account login through login.dharamgames.com (sso.py). No secret ->
       # login is disabled cleanly. Players come back to
-      # https://loandle.com/sso/callback (SITE_URL in sso.py).
-      - CLIENT_SECRET_LOANDLE=${CLIENT_SECRET_LOANDLE:-}
+      # https://tetherle.com/sso/callback (SITE_URL in sso.py).
+      - CLIENT_SECRET_TETHERLE=${CLIENT_SECRET_TETHERLE:-}
       - LOGIN_URL=${LOGIN_URL:-https://login.dharamgames.com}
       # The /contact form (contact.py). Unset key -> the page shows only the
       # email address.
       - RESEND_API_KEY=${RESEND_API_KEY:-}
       - CONTACT_EMAIL=${CONTACT_EMAIL:-contact@dharamgames.com}
-      - CONTACT_FROM=${CONTACT_FROM:-Loandle contact form <contact-form@dharamgames.com>}
+      - CONTACT_FROM=${CONTACT_FROM:-Tetherle contact form <contact-form@dharamgames.com>}
       - ADMIN_EMAIL=${ADMIN_EMAIL:-}
       # Unlocks /admin, the puzzle review (admin.py). Unset = /admin 404s.
       - ADMIN_TOKEN=${ADMIN_TOKEN:-}
@@ -81,14 +81,14 @@ services:
 
   db:
     image: postgres:16-alpine
-    container_name: loandle_db
+    container_name: tetherle_db
     restart: always
     environment:
-      POSTGRES_USER: loandle
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-loandle}
-      POSTGRES_DB: loandle_db
+      POSTGRES_USER: tetherle
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-tetherle}
+      POSTGRES_DB: tetherle_db
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U loandle -d loandle_db"]
+      test: ["CMD-SHELL", "pg_isready -U tetherle -d tetherle_db"]
       interval: 3s
       timeout: 3s
       retries: 10
@@ -103,7 +103,7 @@ services:
       # with a local Postgres on 5432; DB_PORT overrides it.
       - "127.0.0.1:${DB_PORT:-5433}:5432"
     volumes:
-      - loandle_pg_data:/var/lib/postgresql/data
+      - tetherle_pg_data:/var/lib/postgresql/data
 
   # Nightly maintenance (jobs.py): deletes anonymous players' games older than
   # RETENTION_DAYS at 04:00 UTC, after the backup — see retention.py. Same
@@ -111,14 +111,14 @@ services:
   # Deploy with `docker compose up -d --build web jobs` so both get new code.
   jobs:
     build: .
-    container_name: loandle_jobs
+    container_name: tetherle_jobs
     restart: always
     command: ["python", "jobs.py"]
     env_file:
       - path: .env
         required: false
     environment:
-      - DATABASE_URL=postgresql://loandle:${DB_PASSWORD:-loandle}@db:5432/loandle_db
+      - DATABASE_URL=postgresql://tetherle:${DB_PASSWORD:-tetherle}@db:5432/tetherle_db
       - PUZZLE_UTC_OFFSET_HOURS=${PUZZLE_UTC_OFFSET_HOURS:-2}
       - SENTRY_DSN=${SENTRY_DSN:-}
       - SENTRY_ENVIRONMENT=${SENTRY_ENVIRONMENT:-production}
@@ -140,16 +140,16 @@ services:
   #   docker compose exec backup backup.sh manual
   backup:
     build: ./backup
-    container_name: loandle_backup
+    container_name: tetherle_backup
     restart: always
     environment:
       - PGHOST=db
-      - PGUSER=loandle
-      - PGDATABASE=loandle_db
-      - PGPASSWORD=${DB_PASSWORD:-loandle}
+      - PGUSER=tetherle
+      - PGDATABASE=tetherle_db
+      - PGPASSWORD=${DB_PASSWORD:-tetherle}
       - BACKUP_PASSPHRASE=${BACKUP_PASSPHRASE:-}
       - BACKUP_HOUR_UTC=${BACKUP_HOUR_UTC:-3}
-      - BACKUP_DEST=${BACKUP_DEST:-r2:loandle-backups}
+      - BACKUP_DEST=${BACKUP_DEST:-r2:tetherle-backups}
       - HEALTHCHECK_URL=${HEALTHCHECK_URL:-}
       # rclone reads its storage settings from RCLONE_CONFIG_<REMOTE>_* vars;
       # the remote is called "r2" (see BACKUP_DEST).
@@ -171,4 +171,4 @@ services:
         condition: service_healthy
 
 volumes:
-  loandle_pg_data:
+  tetherle_pg_data:

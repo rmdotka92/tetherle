@@ -24,16 +24,16 @@ Deleting an account happens at the login site, which then calls this game's
 
 Settings (.env):
   LOGIN_URL         the login site, default https://login.dharamgames.com
-  SSO_CLIENT_ID     this game's id there, default "loandle"
+  SSO_CLIENT_ID     this game's id there, default "tetherle"
   CLIENT_SECRET_<ID> the shared secret, the same variable name and value as
-                    on the login droplet (e.g. CLIENT_SECRET_LOANDLE).
+                    on the login droplet (e.g. CLIENT_SECRET_TETHERLE).
                     Unset or too short -> login is cleanly off.
   SITE_URL          this site's own address; the callback is SITE_URL/sso/callback
                     and must be listed for this client in the login site's
                     clients.py.
 
 Written to be copied into the other games: only the cookie name and the two
-defaults above are Loandle's.
+defaults above are Tetherle's.
 """
 
 import base64
@@ -57,8 +57,8 @@ from config import SECRET_KEY
 log = logging.getLogger("sso")
 
 LOGIN_URL = os.environ.get("LOGIN_URL", "https://login.dharamgames.com").strip().rstrip("/")
-CLIENT_ID = os.environ.get("SSO_CLIENT_ID", "loandle").strip()
-SITE_URL = os.environ.get("SITE_URL", "https://loandle.com").strip().rstrip("/")
+CLIENT_ID = os.environ.get("SSO_CLIENT_ID", "tetherle").strip()
+SITE_URL = os.environ.get("SITE_URL", "https://tetherle.com").strip().rstrip("/")
 REDIRECT_URI = SITE_URL + "/sso/callback"
 ACCOUNT_URL = LOGIN_URL + "/account"
 
@@ -88,7 +88,7 @@ _BOT = re.compile(r"bot|crawl|spider|slurp|preview|monitor|curl|wget|python|head
                   re.IGNORECASE)
 
 _COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "false").lower() == "true"
-_serializer = URLSafeTimedSerializer(SECRET_KEY, salt="loandle-sso-state")
+_serializer = URLSafeTimedSerializer(SECRET_KEY, salt="tetherle-sso-state")
 
 
 def safe_next(path: str | None) -> str:

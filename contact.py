@@ -32,7 +32,7 @@ RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
 # Must be on a domain verified in Resend: dharamgames.com, shared by the games'
 # contact forms (docs/deploy.md). The name says which game a message came from,
 # and so does the subject line below.
-CONTACT_FROM = os.environ.get("CONTACT_FROM", "Loandle contact form <contact-form@dharamgames.com>")
+CONTACT_FROM = os.environ.get("CONTACT_FROM", "Tetherle contact form <contact-form@dharamgames.com>")
 
 ENABLED = bool(RESEND_API_KEY)
 
@@ -72,7 +72,7 @@ def send(name: str, email: str, message: str) -> None:
         "from": CONTACT_FROM,
         "to": [CONTACT_EMAIL],
         "reply_to": email,
-        "subject": f"loandle.com contact form: {name or email}",
+        "subject": f"tetherle.com contact form: {name or email}",
         "text": f"From: {sender}\n\n{message}\n",
     }
     request = urllib.request.Request(
@@ -84,7 +84,7 @@ def send(name: str, email: str, message: str) -> None:
             "Content-Type": "application/json",
             # Resend's API sits behind Cloudflare, which turns away Python's
             # default "Python-urllib" user agent.
-            "User-Agent": "loandle-contact-form/1.0",
+            "User-Agent": "tetherle-contact-form/1.0",
         },
     )
     try:

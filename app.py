@@ -94,7 +94,7 @@ async def pool_exhausted(request: Request, exc: PoolTimeout):
             status_code=503, headers=headers,
         )
     return PlainTextResponse(
-        "Loandle is very busy right now. Please reload the page in a few seconds.",
+        "Tetherle is very busy right now. Please reload the page in a few seconds.",
         status_code=503, headers=headers,
     )
 
@@ -131,7 +131,7 @@ observability.init_sentry(release=STATIC_V)
 
 # Canonical origin, used for <link rel="canonical">, Open Graph URLs and the
 # sitemap. No trailing slash. Override per environment (staging, local).
-SITE_URL = os.environ.get("SITE_URL", "https://loandle.com").rstrip("/")
+SITE_URL = os.environ.get("SITE_URL", "https://tetherle.com").rstrip("/")
 
 # Visitor analytics (self-hosted Umami at stats.dharamgames.com, shared by all
 # dharamgames games). Off unless ANALYTICS_WEBSITE_ID is set, so local dev and
@@ -394,7 +394,7 @@ def account_export(request: Request, session: SessionDep):
     if user is None:
         return JSONResponse({"reason": "Log in to download your data"}, status_code=401)
     data = accounts.export_data(session, user)
-    filename = f"loandle-data-{datetime.now(timezone.utc).date().isoformat()}.json"
+    filename = f"tetherle-data-{datetime.now(timezone.utc).date().isoformat()}.json"
     return Response(
         json.dumps(data, indent=2, ensure_ascii=False),
         media_type="application/json",

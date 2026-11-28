@@ -104,7 +104,7 @@
     setInert(0);
   }
 
-  var KEY = "loandle-help-seen";
+  var KEY = "tetherle-help-seen";
   function markSeen() {
     open.classList.remove("nudge");
     try { localStorage.setItem(KEY, "1"); } catch (e) {}

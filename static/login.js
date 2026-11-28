@@ -58,7 +58,7 @@
         const url = URL.createObjectURL(await res.blob());
         const a = document.createElement("a");
         a.href = url;
-        a.download = match ? match[1] : "loandle-data.json";
+        a.download = match ? match[1] : "tetherle-data.json";
         document.body.appendChild(a);
         a.click();
         a.remove();

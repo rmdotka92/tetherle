@@ -54,14 +54,14 @@ def test_healthz_reports_db_down(client, monkeypatch):
 def test_robots_and_sitemap(client):
     robots = client.get("/robots.txt").text
     assert "Disallow: /api/" in robots and "Disallow: /practice" in robots
-    assert "https://loandle.com/about" in client.get("/sitemap.xml").text
+    assert "https://tetherle.com/about" in client.get("/sitemap.xml").text
 
 
 def test_analytics_only_when_configured(client, monkeypatch):
     assert "data-website-id" not in client.get("/").text
     monkeypatch.setitem(app_module.ANALYTICS, "website_id", "abc-123")
     html = client.get("/").text
-    assert 'data-website-id="abc-123"' in html and 'data-domains="loandle.com,www.loandle.com"' in html
+    assert 'data-website-id="abc-123"' in html and 'data-domains="tetherle.com,www.tetherle.com"' in html
 
 
 def test_guesses_are_rate_limited_per_player(client, today_puzzle):

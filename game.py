@@ -1,4 +1,4 @@
-"""The Loandle rules: no database, no requests.
+"""The Tetherle rules: no database, no requests.
 
 A game is two five-letter words played one after the other, Wordle-style:
 Word 1 in up to six guesses, then Word 2 in up to five. Once per game, from

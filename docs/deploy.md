@@ -1,4 +1,4 @@
-# Deploying Loandle
+# Deploying Tetherle
 
 Same setup as Halfle and City Wordle, on its own droplet (the steps below
 assume one; it can also share a droplet with another game if you set
@@ -20,12 +20,12 @@ launch-day checklist.
 
 ## 1. Cloudflare DNS
 
-Add `loandle.com` to Cloudflare (if it isn't there yet) and point your
+Add `tetherle.com` to Cloudflare (if it isn't there yet) and point your
 registrar's nameservers at it. Once the droplet exists (step 6), add:
 
 | Type | Name | Content | Proxy |
 |---|---|---|---|
-| A | `loandle.com` | droplet IPv4 | Proxied (orange) |
+| A | `tetherle.com` | droplet IPv4 | Proxied (orange) |
 | A | `www` | droplet IPv4 | Proxied (orange) |
 
 SSL/TLS mode: the same as whichcity.net (check its SSL/TLS → Overview page).
@@ -33,26 +33,26 @@ SSL/TLS mode: the same as whichcity.net (check its SSL/TLS → Overview page).
 ## 2. Resend
 
 **Contact form: the shared dharamgames.com sender.** The form sends from
-`Loandle contact form <contact-form@dharamgames.com>` to `contact@dharamgames.com`
+`Tetherle contact form <contact-form@dharamgames.com>` to `contact@dharamgames.com`
 (Cloudflare Email Routing forwards it to the owner's inbox). dharamgames.com is
-verified in Resend once for all the games (Loandle's `docs/deploy.md` has the
+verified in Resend once for all the games (Tetherle's `docs/deploy.md` has the
 steps). Put the shared `dharamgames-contact-forms` key ("Sending access", domain
 dharamgames.com) in `.env` as `RESEND_API_KEY`. The sender name and the subject
-(`loandle.com contact form: <name>`) say which game a message came from.
+(`tetherle.com contact form: <name>`) say which game a message came from.
 
 **Login emails** aren't sent from here: login.dharamgames.com sends them
 (step 3).
 
 ## 3. Login: the shared dharamgames account
 
-Loandle has no login of its own. Players log in at login.dharamgames.com
+Tetherle has no login of its own. Players log in at login.dharamgames.com
 (the `dharamgames-login` repo, on its own droplet), and the two servers share
-one secret. The login site must also know Loandle as a client (its
-`loandle` client id and `https://loandle.com/sso/callback`), as it does for
+one secret. The login site must also know Tetherle as a client (its
+`tetherle` client id and `https://tetherle.com/sso/callback`), as it does for
 the other games:
 
 1. Make a secret: `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`.
-2. **Login droplet:** add `CLIENT_SECRET_LOANDLE=<secret>` to its `.env`, then
+2. **Login droplet:** add `CLIENT_SECRET_TETHERLE=<secret>` to its `.env`, then
    `docker compose up -d web jobs`.
 3. **This droplet:** the same line in `.env`, then `docker compose up -d web`.
 
@@ -61,10 +61,10 @@ Until both have it, login stays off here: the account icon is hidden.
 What the two servers call on each other, so both must be reachable through
 Cloudflare without a challenge page:
 
-* Loandle → `https://login.dharamgames.com/sso/token` and
+* Tetherle → `https://login.dharamgames.com/sso/token` and
   `/sso/session-status` (when a player logs in, and about every 12 hours per
   logged-in player).
-* The login site → `https://loandle.com/internal/account-deleted` (when a
+* The login site → `https://tetherle.com/internal/account-deleted` (when a
   player deletes their dharamgames account; signed with the secret).
 
 If login fails with a line like `sso: code refused (403 …)` in
@@ -74,7 +74,7 @@ check for that path.
 
 ## 4. Cloudflare R2: a backup bucket
 
-R2 → Create bucket `loandle-backups`, location hint Western Europe. Lifecycle
+R2 → Create bucket `tetherle-backups`, location hint Western Europe. Lifecycle
 rules and the restricted API token exactly as in
 [backup-restore.md](backup-restore.md) (token limited to this one bucket).
 Put the token and account id in `.env` (`R2_*`), and generate
@@ -83,11 +83,11 @@ Put the token and account id in `.env` (`R2_*`), and generate
 ## 5. Sentry, healthchecks.io, Umami
 
 * Sentry: new project, Python / FastAPI, EU region → `SENTRY_DSN`.
-* healthchecks.io: two checks, `loandle backup` (daily, grace 1 h) →
-  `HEALTHCHECK_URL`, `loandle retention` (daily, grace 1 h) →
+* healthchecks.io: two checks, `tetherle backup` (daily, grace 1 h) →
+  `HEALTHCHECK_URL`, `tetherle retention` (daily, grace 1 h) →
   `RETENTION_HEALTHCHECK_URL`.
-* Umami (stats.dharamgames.com): Settings → Websites → Add website `Loandle`,
-  domain `loandle.com` → `ANALYTICS_WEBSITE_ID`. Follow
+* Umami (stats.dharamgames.com): Settings → Websites → Add website `Tetherle`,
+  domain `tetherle.com` → `ANALYTICS_WEBSITE_ID`. Follow
   `dharamgames-analytics/docs/connect-a-game.md` (same region, firewall rule
   for the new droplet).
 
@@ -99,8 +99,8 @@ the droplet.**
 ### 6a. An SSH key just for this droplet (laptop)
 
 ```sh
-ssh-keygen -t ed25519 -f ~/.ssh/loandle_droplet -C "loandle-droplet"   # set a passphrase, keep it in your password manager
-cat ~/.ssh/loandle_droplet.pub                                        # the line to give DigitalOcean
+ssh-keygen -t ed25519 -f ~/.ssh/tetherle_droplet -C "tetherle-droplet"   # set a passphrase, keep it in your password manager
+cat ~/.ssh/tetherle_droplet.pub                                        # the line to give DigitalOcean
 ```
 
 Don't load it into `ssh-agent`: the passphrase prompt is what keeps anything
@@ -113,20 +113,20 @@ DigitalOcean → Create Droplet:
 * Region **Frankfurt (FRA1)**, in the same VPC as the analytics droplet, or
   `/_p/*` can't reach it over the private network.
 * Ubuntu 24.04 LTS, Basic 1 GB / 1 vCPU (`WEB_CONCURRENCY=2`), monitoring on,
-  hostname `loandle`.
-* Authentication: SSH key → New SSH Key → paste the `loandle_droplet.pub` line,
-  name it `loandle-droplet`, then tick **only** that key.
+  hostname `tetherle`.
+* Authentication: SSH key → New SSH Key → paste the `tetherle_droplet.pub` line,
+  name it `tetherle-droplet`, then tick **only** that key.
 
 Then Networking → Firewalls: add it to the same Cloud Firewall as City
 Wordle's droplet (SSH from your IP, 80/443 from anywhere).
 
-### 6c. The `loandledep` user
+### 6c. The `tetherledep` user
 
-City Wordle runs as `deploy`; Loandle runs as `loandledep`. First login as root
+City Wordle runs as `deploy`; Tetherle runs as `tetherledep`. First login as root
 (laptop):
 
 ```sh
-ssh -i ~/.ssh/loandle_droplet root@<droplet-ip>
+ssh -i ~/.ssh/tetherle_droplet root@<droplet-ip>
 ```
 
 On the droplet, as root:
@@ -135,15 +135,15 @@ On the droplet, as root:
 apt update && apt upgrade -y
 curl -fsSL https://get.docker.com | sh                    # Docker (official script)
 
-adduser loandledep                                         # password is for sudo; keep it in your password manager
-usermod -aG sudo,docker loandledep
-rsync --archive --chown=loandledep:loandledep ~/.ssh /home/loandledep   # same SSH key works for loandledep
+adduser tetherledep                                         # password is for sudo; keep it in your password manager
+usermod -aG sudo,docker tetherledep
+rsync --archive --chown=tetherledep:tetherledep ~/.ssh /home/tetherledep   # same SSH key works for tetherledep
 ```
 
 **Before going on**, check from a second terminal on the laptop:
 
 ```sh
-ssh -i ~/.ssh/loandle_droplet loandledep@<droplet-ip>
+ssh -i ~/.ssh/tetherle_droplet tetherledep@<droplet-ip>
 sudo whoami      # root
 docker ps        # empty table, no permission error
 ```
@@ -151,28 +151,28 @@ docker ps        # empty table, no permission error
 Then, back in the root session, turn off root and password logins:
 
 ```sh
-cat > /etc/ssh/sshd_config.d/99-loandle.conf <<'CONF'
+cat > /etc/ssh/sshd_config.d/99-tetherle.conf <<'CONF'
 PermitRootLogin no
 PasswordAuthentication no
 CONF
 sshd -t && systemctl restart ssh
 ```
 
-Confirm a fresh `ssh … loandledep@<droplet-ip>` still works before closing the
-root session. From now on, everything is done as `loandledep`.
+Confirm a fresh `ssh … tetherledep@<droplet-ip>` still works before closing the
+root session. From now on, everything is done as `tetherledep`.
 
-Optional (laptop), so `ssh loandle` is enough — add to `~/.ssh/config`:
+Optional (laptop), so `ssh tetherle` is enough — add to `~/.ssh/config`:
 
 ```
-Host loandle
+Host tetherle
   HostName <droplet-ip>
-  User loandledep
-  IdentityFile ~/.ssh/loandle_droplet
+  User tetherledep
+  IdentityFile ~/.ssh/tetherle_droplet
 ```
 
 ### 6d. Caddy, the repo, `.env`
 
-As `loandledep`:
+As `tetherledep`:
 
 ```sh
 # Caddy (official apt repo)
@@ -182,23 +182,23 @@ curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo 
 sudo apt update && sudo apt install -y caddy
 
 # A read-only deploy key so the droplet can clone the private repo
-ssh-keygen -t ed25519 -f ~/.ssh/loandle_deploy -N "" -C "loandle-droplet-deploy"
-cat ~/.ssh/loandle_deploy.pub
+ssh-keygen -t ed25519 -f ~/.ssh/tetherle_deploy -N "" -C "tetherle-droplet-deploy"
+cat ~/.ssh/tetherle_deploy.pub
 ```
 
-Add that line on GitHub: rmdotka92/loandle → Settings → Deploy keys → Add
-deploy key, title `loandle-deploy-key`, **"Allow write access" unticked**. Then:
+Add that line on GitHub: rmdotka92/tetherle → Settings → Deploy keys → Add
+deploy key, title `tetherle-deploy-key`, **"Allow write access" unticked**. Then:
 
 ```sh
 cat >> ~/.ssh/config <<'CONF'
 Host github.com
-  IdentityFile ~/.ssh/loandle_deploy
+  IdentityFile ~/.ssh/tetherle_deploy
   IdentitiesOnly yes
 CONF
 chmod 600 ~/.ssh/config
-ssh -T git@github.com     # "Hi rmdotka92/loandle! You've successfully authenticated"
-git clone git@github.com:rmdotka92/loandle.git ~/loandle    # → /home/loandledep/loandle
-cd ~/loandle
+ssh -T git@github.com     # "Hi rmdotka92/tetherle! You've successfully authenticated"
+git clone git@github.com:rmdotka92/tetherle.git ~/tetherle    # → /home/tetherledep/tetherle
+cd ~/tetherle
 cp .env.example .env
 chmod 600 .env
 ```
@@ -219,15 +219,15 @@ Fill in `.env` with everything from steps 2–5, plus:
 Copy the **global options block** (the `{ ... }` at the top, with
 `trusted_proxies` / `client_ip_headers` for Cloudflare) from City Wordle's
 `/etc/caddy/Caddyfile`, so `{client_ip}` is the visitor's real IP. Then add
-Loandle's site block (the analytics droplet's private IP in place of
+Tetherle's site block (the analytics droplet's private IP in place of
 `10.x.x.x`):
 
 ```
-www.loandle.com {
-    redir https://loandle.com{uri} permanent
+www.tetherle.com {
+    redir https://tetherle.com{uri} permanent
 }
 
-loandle.com {
+tetherle.com {
     handle_path /_p/* {
         reverse_proxy http://10.x.x.x:3000
     }
@@ -254,16 +254,16 @@ link-preview bots don't follow.
 ## 8. Start it
 
 ```sh
-cd ~/loandle
+cd ~/tetherle
 docker compose up -d --build
 docker compose ps                      # web, db, jobs, backup: all running; web "healthy"
 docker compose logs web | head         # "database schema is up to date (revision 0001)"
-curl -sI https://loandle.com/healthz    # 200
+curl -sI https://tetherle.com/healthz    # 200
 docker compose exec backup backup.sh manual   # first backup, checks the R2 credentials
 ```
 
-Then on your phone: open loandle.com, play a guess, log in with your
-`ADMIN_EMAIL`, open `/admin` with the new `ADMIN_TOKEN`, and check Umami → Loandle → Realtime. Exclude your own devices
+Then on your phone: open tetherle.com, play a guess, log in with your
+`ADMIN_EMAIL`, open `/admin` with the new `ADMIN_TOKEN`, and check Umami → Tetherle → Realtime. Exclude your own devices
 with `localStorage.setItem("umami.disabled", "1")` in the browser console.
 
 ## 9. Before launch day
@@ -277,16 +277,16 @@ with `localStorage.setItem("umami.disabled", "1")` in the browser console.
   in `data/puzzles.json` (don't rerun `build_puzzles.py` for this),
   commit, deploy.
 * **Clear the test days' schedule** so puzzles shown before launch go back
-  into the pool: `docker compose exec db psql -U loandle -d loandle_db -c "DELETE FROM
+  into the pool: `docker compose exec db psql -U tetherle -d tetherle_db -c "DELETE FROM
   daily_schedule WHERE puzzle_date < '<launch day>';"` (the day before
   launch keeps its pick: players may be mid-game).
 
 ## 10. Deploying a change
 
-As `loandledep`:
+As `tetherledep`:
 
 ```sh
-cd ~/loandle && git pull
+cd ~/tetherle && git pull
 docker compose exec backup backup.sh manual     # before anything that touches the schema
 docker compose up -d --build web jobs
 ```

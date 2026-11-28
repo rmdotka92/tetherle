@@ -38,8 +38,8 @@ def _old_check(client, hours=13):
 def test_login_sends_a_logged_out_player_to_the_login_site(client):
     r = client.get("/login", follow_redirects=False)
     q = authorize_query(r)
-    assert q["client"] == "loandle"
-    assert q["redirect_uri"] == "https://loandle.com/sso/callback"
+    assert q["client"] == "tetherle"
+    assert q["redirect_uri"] == "https://tetherle.com/sso/callback"
     assert len(q["state"]) >= 20 and "prompt" not in q
     assert sso.STATE_COOKIE in r.cookies
 
@@ -259,7 +259,7 @@ def test_logout_goes_back_to_anonymous(client, central):
     finish_today(client)
     r = client.post("/api/auth/logout")
     # The page then passes through the login site, which ends its session too.
-    assert r.json()["next"] == ("https://login.example.test/sso/logout?client=loandle"
-                                "&return=https%3A%2F%2Floandle.com%2F")
+    assert r.json()["next"] == ("https://login.example.test/sso/logout?client=tetherle"
+                                "&return=https%3A%2F%2Ftetherle.com%2F")
     assert client.get("/api/daily/stats").json()["logged_in"] is False
     authorize_query(client.get("/login", follow_redirects=False))

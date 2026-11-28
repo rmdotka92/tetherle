@@ -8,10 +8,10 @@ os.environ.setdefault("SECRET_KEY", "test-only-secret-key-not-for-production-012
 # Account login: a shared secret with the login site, so auth.AUTH_ENABLED is
 # true in tests. The login site is never contacted: tests stand in for its
 # answers (see the `central` fixture below).
-os.environ["SSO_CLIENT_ID"] = "loandle"
-os.environ["CLIENT_SECRET_LOANDLE"] = "test-only-client-secret-0123456789abcdef"
+os.environ["SSO_CLIENT_ID"] = "tetherle"
+os.environ["CLIENT_SECRET_TETHERLE"] = "test-only-client-secret-0123456789abcdef"
 os.environ["LOGIN_URL"] = "https://login.example.test"
-os.environ["SITE_URL"] = "https://loandle.com"
+os.environ["SITE_URL"] = "https://tetherle.com"
 os.environ.setdefault("ADMIN_EMAIL", "admin@example.com")
 os.environ.setdefault("ADMIN_TOKEN", "test-admin-token")
 os.environ.setdefault("SPECIAL_USER_EMAILS", "friend@example.com")

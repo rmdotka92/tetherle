@@ -11,10 +11,10 @@
 set -eu
 
 KIND="${1:-manual}"
-DEST="${BACKUP_DEST:-r2:loandle-backups}"
+DEST="${BACKUP_DEST:-r2:tetherle-backups}"
 : "${BACKUP_PASSPHRASE:?BACKUP_PASSPHRASE is not set}"
 STAMP=$(date -u +%Y-%m-%dT%H%MZ)
-NAME="loandle-$STAMP.dump.gpg"
+NAME="tetherle-$STAMP.dump.gpg"
 WORK=$(mktemp -d)
 
 ping() {
@@ -38,7 +38,7 @@ trap on_exit EXIT
 
 echo "backup: dumping database ($KIND)"
 pg_dump --format=custom --compress=9 --no-owner \
-    -h "${PGHOST:-db}" -U "${PGUSER:-loandle}" -d "${PGDATABASE:-loandle_db}" \
+    -h "${PGHOST:-db}" -U "${PGUSER:-tetherle}" -d "${PGDATABASE:-tetherle_db}" \
     -f "$WORK/db.dump"
 
 # A dump that can't be listed can't be restored — don't upload it.

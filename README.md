@@ -1,6 +1,6 @@
-# Loandle
+# Tetherle
 
-A daily word game at [loandle.com](https://loandle.com): two Wordle boards and one loan. Solve Word 1 (6 tries),
+A daily word game at [tetherle.com](https://tetherle.com): two Wordle boards and one loan. Solve Word 1 (6 tries),
 then Word 2 (5 tries). Once per game, from Word 2's third row, pour one of your Word 1 rows into Word 2: its
 non-green letters fall down, the ones Word 2 has lock in green where they belong, the rest are shown as not in it.
 
@@ -54,7 +54,7 @@ Halfle/LangClang (8020/8040). After CSS/JS edits, touch `app.py` so the `STATIC_
 The full stack, as on a droplet: `cp .env.example .env`, fill in `SECRET_KEY`, then `docker compose up -d --build`
 (set `WEB_PORT` / `DB_PORT` in `.env` if another game is running on the same machine).
 
-Login needs a login site: without `CLIENT_SECRET_LOANDLE` the account icon is hidden and everything else works. To
+Login needs a login site: without `CLIENT_SECRET_TETHERLE` the account icon is hidden and everything else works. To
 try login on a laptop, run the `dharamgames-login` app locally (its README, port 8030) and set, here,
 `LOGIN_URL=http://localhost:8030`, `SSO_CLIENT_ID=localtest`, `SITE_URL=http://localhost:8050`,
 `CLIENT_SECRET_LOCALTEST=<the same value as there>`. Open `http://localhost:8050` (not 127.0.0.1).

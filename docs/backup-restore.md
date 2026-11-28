@@ -3,7 +3,7 @@
 The `backup` service in `docker-compose.yaml` (code in `backup/`) copies the
 database every night at 03:00 UTC, checks the copy is readable, encrypts it
 with `BACKUP_PASSPHRASE` and uploads it to the Cloudflare R2 bucket
-`loandle-backups`:
+`tetherle-backups`:
 
 | Folder     | Written                      | Lifecycle rule deletes after |
 |------------|------------------------------|------------------------------|
@@ -28,12 +28,12 @@ the backups can't be opened by anyone.
 ### 1. R2 API token
 Cloudflare dashboard → **R2** → **Manage API tokens** → **Create API token**:
 - Permissions: **Object Read & Write**
-- Specify bucket: **loandle-backups** only
+- Specify bucket: **tetherle-backups** only
 - Create, then copy the **Access Key ID** and **Secret Access Key** (shown
   once) and the **Account ID** (also on the R2 overview page).
 
 ### 2. Lifecycle rules
-R2 → `loandle-backups` → **Settings** → **Object lifecycle rules**, add one
+R2 → `tetherle-backups` → **Settings** → **Object lifecycle rules**, add one
 rule per row of the table above: prefix `daily/` → delete after 8 days, and so on.
 
 Optional: if the bucket settings offer **Bucket lock rules**, add one for
@@ -78,46 +78,46 @@ docker compose exec backup backup.sh manual
 Proves the backups actually work. Touches nothing on the server.
 
 ```bash
-# 1. Download the newest file from R2 → loandle-backups → daily/ (dashboard
+# 1. Download the newest file from R2 → tetherle-backups → daily/ (dashboard
 #    "Download" button), then decrypt it (asks for BACKUP_PASSPHRASE):
-gpg -d -o db.dump loandle-<date>.dump.gpg
+gpg -d -o db.dump tetherle-<date>.dump.gpg
 
 # 2. Load it into a throwaway database:
 docker run -d --rm --name restore_drill -p 5434:5432 \
-  -e POSTGRES_USER=loandle -e POSTGRES_PASSWORD=drill -e POSTGRES_DB=loandle_db \
+  -e POSTGRES_USER=tetherle -e POSTGRES_PASSWORD=drill -e POSTGRES_DB=tetherle_db \
   postgres:16-alpine
 sleep 5
 docker cp db.dump restore_drill:/tmp/db.dump
-docker exec restore_drill pg_restore -U loandle -d loandle_db --no-owner /tmp/db.dump
+docker exec restore_drill pg_restore -U tetherle -d tetherle_db --no-owner /tmp/db.dump
 
 # 3. Check the numbers look like production:
-docker exec restore_drill psql -U loandle -d loandle_db -c \
+docker exec restore_drill psql -U tetherle -d tetherle_db -c \
   "select (select count(*) from daily_puzzle) puzzles,
           (select count(*) from puzzle_progress) progress,
           (select count(*) from app_user) accounts"
 
 # 4. Optional: play against it (Ctrl+C to stop):
-DATABASE_URL=postgresql://loandle:drill@localhost:5434/loandle_db g_env/bin/uvicorn app:app --port 8010
+DATABASE_URL=postgresql://tetherle:drill@localhost:5434/tetherle_db g_env/bin/uvicorn app:app --port 8010
 #    → http://localhost:8010 shows production's puzzles
 
 # 5. Clean up — db.dump is unencrypted player data:
 docker stop restore_drill
-rm db.dump loandle-*.dump.gpg
+rm db.dump tetherle-*.dump.gpg
 ```
 
 ---
 
 ## Restoring production (emergency)
 
-On the VPS, in `~/loandle`:
+On the VPS, in `~/tetherle`:
 
 ```bash
 # 1. See what's there and pick a file (newest is last):
-docker compose exec backup rclone lsf r2:loandle-backups/daily/
+docker compose exec backup rclone lsf r2:tetherle-backups/daily/
 #    (or manual/, weekly/, monthly/)
 
 # 2. Download + decrypt it inside the backup container:
-docker compose exec backup sh -c 'rclone copyto r2:loandle-backups/daily/<FILE> /tmp/b.gpg &&
+docker compose exec backup sh -c 'rclone copyto r2:tetherle-backups/daily/<FILE> /tmp/b.gpg &&
   printf %s "$BACKUP_PASSPHRASE" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 -d -o /tmp/db.dump /tmp/b.gpg'
 docker compose cp backup:/tmp/db.dump ./db.dump
 
@@ -126,20 +126,20 @@ docker compose exec backup backup.sh manual
 
 # 3b. Save the list of deleted accounts from the live database, if it still
 #     answers — the backup only knows deletions made before it was taken:
-docker compose exec -T db pg_dump -U loandle -d loandle_db -t deleted_account \
+docker compose exec -T db pg_dump -U tetherle -d tetherle_db -t deleted_account \
   --data-only --inserts --on-conflict-do-nothing > deleted_accounts.sql
 
 # 4. Stop the game, replace the database, start again:
 docker compose stop web
-docker compose exec -T db psql -U loandle -d postgres \
-  -c "DROP DATABASE loandle_db WITH (FORCE);" -c "CREATE DATABASE loandle_db OWNER loandle;"
+docker compose exec -T db psql -U tetherle -d postgres \
+  -c "DROP DATABASE tetherle_db WITH (FORCE);" -c "CREATE DATABASE tetherle_db OWNER tetherle;"
 docker compose cp ./db.dump db:/tmp/db.dump
-docker compose exec db pg_restore -U loandle -d loandle_db --no-owner /tmp/db.dump
+docker compose exec db pg_restore -U tetherle -d tetherle_db --no-owner /tmp/db.dump
 docker compose start web
 
 # 4b. Delete again every account deleted since that backup was made
 #     (accounts.py, "Deleting an account"):
-docker compose exec -T db psql -q -U loandle -d loandle_db < deleted_accounts.sql
+docker compose exec -T db psql -q -U tetherle -d tetherle_db < deleted_accounts.sql
 docker compose exec web python accounts.py --reapply-deletions
 #     If step 3b failed (database gone), find deletions made after the backup
 #     in the logs and add them to deleted_account by hand before re-applying:

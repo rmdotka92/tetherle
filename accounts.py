@@ -55,7 +55,7 @@ def export_data(session: Session, user: AppUser) -> dict:
         puzzles.append(row)
     return {
         "exported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "site": "loandle.com",
+        "site": "tetherle.com",
         "account": user.model_dump(mode="json"),
         "daily_puzzles": puzzles,
     }

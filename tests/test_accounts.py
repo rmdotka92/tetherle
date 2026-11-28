@@ -46,7 +46,7 @@ def test_export_contains_the_players_games(client, today_puzzle, log_in):
     assert r.status_code == 200
     assert "attachment" in r.headers["content-disposition"]
     data = r.json()
-    assert data["site"] == "loandle.com"
+    assert data["site"] == "tetherle.com"
     game = data["daily_puzzles"][0]
     assert game["guesses"] == [[today_puzzle[0]], [today_puzzle[1]]] and game["won"] is True
 

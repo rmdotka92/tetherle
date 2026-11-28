@@ -1,4 +1,4 @@
-"""Database models for Loandle."""
+"""Database models for Tetherle."""
 
 from datetime import date, datetime, timezone
 from typing import Optional

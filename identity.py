@@ -30,7 +30,7 @@ from config import SECRET_KEY
 COOKIE_NAME = "pid"
 COOKIE_MAX_AGE = 60 * 60 * 24 * 365  # 1 year (Chrome caps any cookie at 400 days)
 RENEW_AFTER = 60 * 60 * 24 * 30  # re-send the cookie when it's older than this
-_SALT = "loandle-player-id"
+_SALT = "tetherle-player-id"
 
 # The app-wide key (config.py), with this cookie's own salt.
 _serializer = URLSafeSerializer(SECRET_KEY, salt=_SALT)
