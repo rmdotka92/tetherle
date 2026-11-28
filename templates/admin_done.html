@@ -1,0 +1,13 @@
+{% extends "_legal.html" %}
+{% block title %}Admin{% endblock %}
+{% block description %}Loandle admin.{% endblock %}
+{% block content %}
+<h1>All puzzles reviewed</h1>
+<p>Every puzzle has a vote or has already been a daily puzzle. Build more with <code>tools/build_puzzles.py</code>, or remove queued ones below to look at them again.</p>
+<section class="admin-bar admin-bar-done">
+  {% include "partials/admin-summary.html" %}
+</section>
+<p><a href="/admin/stats">Player stats</a> · <a href="/admin/logout">Log out</a></p>
+<script src="/static/admin.js?v={{ static_v }}" defer></script>
+{% endblock %}
+{% block back_link %}{% endblock %}

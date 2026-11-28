@@ -1,0 +1,7 @@
+{# Dark / light toggle in the top bar. The inline script in _head.html
+   applies the saved choice before first paint; this button + static/theme.js
+   handle switching it and draw its icon. #}
+<button id="theme-toggle" class="icon-btn" type="button"
+        aria-label="Switch between dark and light mode"
+        title="Dark / light mode"></button>
+<script src="/static/theme.js?v={{ static_v }}" defer></script>

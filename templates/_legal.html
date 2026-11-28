@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="{% block lang %}en{% endblock %}">
+<head>
+  {% include "_head.html" %}
+  <title>{% block title %}{% endblock %} — Loandle</title>
+  <meta name="description" content="{% block description %}{% endblock %}">
+</head>
+<body>
+  {% include "partials/top-bar.html" %}
+  <main class="legal">
+    {% block content %}{% endblock %}
+  </main>
+  {% block back_link %}<a class="legal-back" href="/">&larr; Back to the game</a>{% endblock %}
+  {% include "partials/footer.html" %}
+</body>
+</html>

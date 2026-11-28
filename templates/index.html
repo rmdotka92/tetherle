@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <title>{% if state.mode == "practice" %}Practice — Loandle{% else %}Loandle — two words, one pour{% endif %}</title>
+  <meta name="description" content="A daily word game: solve two five-letter words, and once per game pour your letters from the first into the second. Free, no sign-up.">
+  <meta name="theme-color" content="#0B2027">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Loandle">
+  <meta property="og:title" content="Loandle — two words, one pour">
+  <meta property="og:description" content="Solve two five-letter words, and once per game pour your letters from the first into the second.">
+  <meta property="og:url" content="{{ site_url }}/">
+  {% if review or state.mode != "daily" %}<meta name="robots" content="noindex">{% endif %}
+</head>
+<body{% if state.mode == "daily" %} data-help-hint{% endif %}>
+  {% include "partials/top-bar.html" %}
+  {% if review %}{% include "partials/admin-bar.html" %}{% endif %}
+  <main class="wrap game">
+    {% if not review %}
+    <nav class="modes" aria-label="Game mode">
+      <a class="chip{% if state.mode == 'daily' %} on{% endif %}" href="/"{% if state.mode == 'daily' %} aria-current="page"{% endif %}>Daily</a>
+      <a class="chip{% if state.mode == 'practice' %} on{% endif %}" href="/practice"{% if state.mode == 'practice' %} aria-current="page"{% endif %}>Practice</a>
+      {% if state.mode == "practice" %}<button class="chip chip-new" id="new-practice" type="button">New pair</button>{% endif %}
+    </nav>
+    {% endif %}
+
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+
+    {# Drawn by game.js: Word 1 (6 rows) and Word 2 (5 rows), side by side. #}
+    <div id="boards">
+      <section class="board" id="board0" aria-label="Word 1"><h2><span>Word 1</span><b id="meta0"></b></h2><div class="rows" id="rows0"></div></section>
+      <section class="board" id="board1" aria-label="Word 2"><h2><span>Word 2</span><b id="meta1"></b></h2><div class="rows" id="rows1"></div></section>
+      <div id="flyers" aria-hidden="true"></div>
+    </div>
+
+    <section class="pour" id="pour" aria-label="The pour">
+      <div class="pour-head">
+        <span class="pour-title">Pour</span>
+        <span class="pour-status" id="pour-status"></span>
+        <button class="link-btn" id="pour-what" type="button">How does this work?</button>
+      </div>
+      <ol class="pour-steps" id="pour-steps">
+        <li data-step="1"><b>1</b><span>Pick a row</span></li>
+        <li data-step="2"><b>2</b><span>Confirm</span></li>
+        <li data-step="3"><b>3</b><span>Watch</span></li>
+      </ol>
+      <div class="pour-btns">
+        <button class="btn-fun" id="pour-btn" type="button">Pour a row</button>
+        <button class="btn-fun big" id="pour-ok" type="button" hidden>Pour</button>
+        <button class="btn-quiet" id="pour-cancel" type="button" hidden>Cancel</button>
+      </div>
+      <p class="pour-hint" id="pour-hint"></p>
+    </section>
+
+    <div class="end" id="end" hidden></div>
+
+    <div class="kb" id="kb" aria-label="Keyboard"></div>
+  </main>
+
+  <div id="scrim" hidden></div>
+  <div id="pour-caption" role="status" hidden></div>
+
+  {# The pour, explained with the example from How to play. Opens by itself
+     the first two times Word 1 is solved (game.js maybePourIntro). #}
+  <dialog id="pour-help" class="help" aria-labelledby="pour-help-title">
+    <div class="help-head">
+      <h2 id="pour-help-title">Pour time!</h2>
+      <button class="icon-btn" type="button" aria-label="Close" data-close="pour-help">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
+    <p class="cap">Pick a Word 1 row. Its non-green letters pour into Word 2. Say you pick SMART and Word 2 is CHEST:</p>
+    <div class="demo" aria-hidden="true"><div class="tile absent">s</div><div class="tile absent">m</div><div class="tile absent">a</div><div class="tile present">r</div><div class="tile absent">t</div></div>
+    <div class="demo-arrow" aria-hidden="true">&#8595;</div>
+    <div class="demo" aria-hidden="true"><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile correct">s</div><div class="tile correct">t</div></div>
+    <p class="cap"><b>S and T</b> are in CHEST, so they lock in green. <b>M, A and R</b> aren't, so they fall away.</p>
+    <p class="cap">One pour per game, from Word 2's third row on.</p>
+    <div class="confirm-actions"><button class="btn-fun big" type="button" data-close="pour-help">Got it</button></div>
+  </dialog>
+
+  {# The result after the game (game.js openResult). Same look as How to play. #}
+  <dialog id="result" class="help result" aria-labelledby="result-title">
+    <div class="help-head">
+      <h2 id="result-title">Your result</h2>
+      <button class="icon-btn" type="button" aria-label="Close" data-close="result">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
+    <div id="result-body" class="answer-body"></div>
+  </dialog>
+
+  {# Asks before throwing away an unfinished practice game (game.js askConfirm). #}
+  <dialog id="confirm" class="help confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <div class="help-head">
+      <h2 id="confirm-title"></h2>
+      <button id="confirm-close" class="icon-btn" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
+    <p id="confirm-text" class="confirm-text"></p>
+    <div class="confirm-actions">
+      <button id="confirm-cancel" type="button">Cancel</button>
+      <button id="confirm-ok" class="confirm-ok" type="button"></button>
+    </div>
+  </dialog>
+  {% include "partials/footer.html" %}
+  <script id="state" type="application/json">{{ state | tojson }}</script>
+  <script src="/static/game.js?v={{ static_v }}" defer></script>
+</body>
+</html>

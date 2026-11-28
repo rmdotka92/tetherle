@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "disable_existing_loggers": false,
+  "formatters": {
+    "json": {"()": "observability.JsonFormatter"}
+  },
+  "handlers": {
+    "stderr": {"class": "logging.StreamHandler", "formatter": "json", "stream": "ext://sys.stderr"}
+  },
+  "root": {"level": "INFO", "handlers": ["stderr"]},
+  "loggers": {
+    "uvicorn": {"level": "INFO", "handlers": [], "propagate": true},
+    "uvicorn.error": {"level": "INFO", "handlers": [], "propagate": true},
+    "uvicorn.access": {"level": "WARNING", "handlers": [], "propagate": false},
+    "httpx": {"level": "WARNING"},
+    "httpcore": {"level": "WARNING"},
+    "urllib3": {"level": "WARNING"},
+    "alembic.runtime.plugins": {"level": "WARNING"},
+    "alembic.ddl": {"level": "WARNING"},
+    "alembic.autogenerate": {"level": "WARNING"}
+  }
+}

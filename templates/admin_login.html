@@ -1,0 +1,14 @@
+{% extends "_legal.html" %}
+{% block title %}Admin{% endblock %}
+{% block description %}Loandle admin.{% endblock %}
+{% block content %}
+<h1>Admin</h1>
+{% if error %}<p class="admin-error">Wrong token.</p>{% endif %}
+{# Posts the token in the body, never the URL (see admin.py). #}
+<form class="admin-login" method="post" action="/admin/login">
+  <label for="token">Admin token</label>
+  <input id="token" name="token" type="password" autocomplete="off" autofocus>
+  <button type="submit" class="primary">Enter</button>
+</form>
+{% endblock %}
+{% block back_link %}{% endblock %}

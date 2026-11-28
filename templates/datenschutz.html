@@ -1,0 +1,690 @@
+{% extends "_legal.html" %}
+{% block lang %}de{% endblock %}
+{% block title %}Datenschutzerklärung{% endblock %}
+{% block description %}Wie loandle.com mit personenbezogenen Daten umgeht.{% endblock %}
+{% block content %}
+{#
+  Base text: datenschutz-generator.de (Dr. Thomas Schwenke, free licence: the
+  link at the bottom must stay). Sections marked "own text" below were
+  written for this site from docs/datenschutz-facts.md, not by the generator —
+  have them checked first if a lawyer reviews the page. Update this page,
+  its English translation (templates/privacy.html: same section ids, same
+  Jinja conditions) and the fact sheet together whenever a service is added
+  (AdSense next).
+#}
+<h1>Datenschutzerklärung</h1>
+<p class="legal-updated">Stand: 27. November 2026</p>
+<p class="legal-translation-note" lang="en">English translation:
+<a href="/privacy">Privacy Policy</a>. This German version is the binding one.</p>
+
+{# own text #}
+<h2>Kurzfassung</h2>
+<ul>
+  <li>Diese Website setzt nur technisch notwendige Cookies (Spielstand,
+  Anmeldung). Keine Tracking- oder Werbe-Cookies, daher kein Cookie-Banner.</li>
+  <li>Ohne Konto werden deine Spieldaten unter einer zufälligen Kennung
+  gespeichert und nach 30 Tagen gelöscht.</li>
+  <li>Die Anmeldung erfolgt mit deinem dharamgames-Konto auf
+  login.dharamgames.com, unserer eigenen Anmeldeseite für alle unsere Spiele
+  (siehe <a href="https://dharamgames.com/datenschutz">Datenschutzerklärung von dharamgames.com</a>).</li>
+  <li>Mit Konto kannst du deine Spieldaten jederzeit selbst herunterladen:
+  auf der Kontoseite (<a href="/login">/login</a>) unter „Your data &amp;
+  account deletion". Dein Konto löschst du auf der
+  <a href="https://login.dharamgames.com/account">Kontoseite von dharamgames</a>; damit werden auch deine
+  Spieldaten hier gelöscht. Konten, die 1 Jahr lang in keinem unserer Spiele
+  genutzt wurden, werden automatisch gelöscht, nach einer Vorwarnung per
+  E-Mail 30 Tage vorher.</li>
+  {% if analytics and analytics.website_id %}
+  <li>Zur Reichweitenmessung nutzen wir <strong>Umami</strong> auf unserem
+  eigenen Server, ohne Cookies und ohne Wiedererkennung von Tag zu Tag.</li>
+  {% endif %}
+  <li>Alle Dienstleister, die Daten speichern, tun dies auf Servern in der
+  EU. Es werden keine externen Skripte oder Schriftarten geladen.</li>
+</ul>
+
+<h2 id="m716">Präambel</h2>
+<p>Mit der folgenden Datenschutzerklärung möchten wir Sie darüber aufklären,
+welche Arten Ihrer personenbezogenen Daten (nachfolgend auch kurz als „Daten"
+bezeichnet) wir zu welchen Zwecken und in welchem Umfang verarbeiten. Die
+Datenschutzerklärung gilt für alle von uns durchgeführten Verarbeitungen
+personenbezogener Daten im Rahmen unseres Spiels „Loandle" unter
+loandle.com (nachfolgend „Onlineangebot").</p>
+<p>Die verwendeten Begriffe sind nicht geschlechtsspezifisch.</p>
+
+<h2>Inhaltsübersicht</h2>
+<ul class="index">
+  <li><a href="#m716">Präambel</a></li>
+  <li><a href="#m3">Verantwortlicher</a></li>
+  <li><a href="#mOverview">Übersicht der Verarbeitungen</a></li>
+  <li><a href="#m2427">Maßgebliche Rechtsgrundlagen</a></li>
+  <li><a href="#m27">Sicherheitsmaßnahmen</a></li>
+  <li><a href="#m25">Übermittlung von personenbezogenen Daten</a></li>
+  <li><a href="#m24">Internationale Datentransfers</a></li>
+  <li><a href="#m12">Allgemeine Informationen zur Datenspeicherung und Löschung</a></li>
+  <li><a href="#m10">Rechte der betroffenen Personen</a></li>
+  <li><a href="#m225">Bereitstellung des Onlineangebots und Webhosting</a></li>
+  <li><a href="#m134">Cookies und Speicherung im Browser</a></li>
+  <li><a href="#mGame">Spielen ohne Konto</a></li>
+  <li><a href="#m367">Registrierung, Anmeldung und Nutzerkonto</a></li>
+  <li><a href="#m182">Kontakt- und Anfrageverwaltung</a></li>
+  {% if analytics and analytics.website_id %}
+  <li><a href="#m263">Reichweitenmessung</a></li>
+  {% endif %}
+  <li><a href="#mErrors">Fehlerüberwachung</a></li>
+  <li><a href="#mBackup">Datensicherung</a></li>
+  <li><a href="#m42">Begriffsdefinitionen</a></li>
+</ul>
+
+<h2 id="m3">Verantwortlicher</h2>
+<p>Rahul Dharamdasani<br>
+c/o flexdienst – #22111<br>
+Kurt-Schumacher-Straße 74<br>
+67663 Kaiserslautern<br>
+Deutschland</p>
+<p>E-Mail-Adresse: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>
+
+<h2 id="m2427">Maßgebliche Rechtsgrundlagen</h2>
+<p><strong>Maßgebliche Rechtsgrundlagen nach der DSGVO:</strong> Im Folgenden
+erhalten Sie eine Übersicht der Rechtsgrundlagen der DSGVO, auf deren Basis
+wir personenbezogene Daten verarbeiten. Bitte nehmen Sie zur Kenntnis, dass
+neben den Regelungen der DSGVO nationale Datenschutzvorgaben in Ihrem bzw.
+unserem Wohn- oder Sitzland gelten können. Sollten ferner im Einzelfall
+speziellere Rechtsgrundlagen maßgeblich sein, teilen wir Ihnen diese in der
+Datenschutzerklärung mit.</p>
+<ul>
+  <li><strong>Einwilligung (Art. 6 Abs. 1 S. 1 lit. a) DSGVO)</strong> - Die
+  betroffene Person hat ihre Einwilligung in die Verarbeitung der sie
+  betreffenden personenbezogenen Daten für einen spezifischen Zweck oder
+  mehrere bestimmte Zwecke gegeben.</li>
+  <li><strong>Vertragserfüllung und vorvertragliche Anfragen (Art. 6 Abs. 1 S.
+  1 lit. b) DSGVO)</strong> - Die Verarbeitung ist für die Erfüllung eines
+  Vertrags, dessen Vertragspartei die betroffene Person ist, oder zur
+  Durchführung vorvertraglicher Maßnahmen erforderlich, die auf Anfrage der
+  betroffenen Person erfolgen.</li>
+  <li><strong>Rechtliche Verpflichtung (Art. 6 Abs. 1 S. 1 lit. c)
+  DSGVO)</strong> - Die Verarbeitung ist zur Erfüllung einer rechtlichen
+  Verpflichtung erforderlich, der der Verantwortliche unterliegt.</li>
+  <li><strong>Berechtigte Interessen (Art. 6 Abs. 1 S. 1 lit. f) DSGVO)</strong>
+  - die Verarbeitung ist zur Wahrung der berechtigten Interessen des
+  Verantwortlichen oder eines Dritten notwendig, vorausgesetzt, dass die
+  Interessen, Grundrechte und Grundfreiheiten der betroffenen Person, die den
+  Schutz personenbezogener Daten verlangen, nicht überwiegen.</li>
+</ul>
+<p><strong>Nationale Datenschutzregelungen in Deutschland:</strong> Zusätzlich
+zu den Datenschutzregelungen der DSGVO gelten nationale Regelungen zum
+Datenschutz in Deutschland. Hierzu gehört insbesondere das Gesetz zum Schutz
+vor Missbrauch personenbezogener Daten bei der Datenverarbeitung
+(Bundesdatenschutzgesetz – BDSG). Das BDSG enthält insbesondere
+Spezialregelungen zum Recht auf Auskunft, zum Recht auf Löschung, zum
+Widerspruchsrecht, zur Verarbeitung besonderer Kategorien personenbezogener
+Daten, zur Verarbeitung für andere Zwecke und zur Übermittlung sowie
+automatisierten Entscheidungsfindung im Einzelfall einschließlich Profiling.
+Ferner können Landesdatenschutzgesetze der einzelnen Bundesländer zur
+Anwendung gelangen. Für den Zugriff auf Informationen in Ihrem Endgerät (z. B.
+Cookies) gilt zudem das Telekommunikation-Digitale-Dienste-Datenschutz-Gesetz
+(TDDDG).</p>
+<p><strong>Hinweis auf Geltung DSGVO und Schweizer DSG:</strong> Diese
+Datenschutzhinweise dienen sowohl der Informationserteilung nach dem Schweizer
+DSG als auch nach der Datenschutzgrundverordnung (DSGVO). Aus diesem Grund
+bitten wir Sie zu beachten, dass aufgrund der breiteren räumlichen Anwendung
+und Verständlichkeit die Begriffe der DSGVO verwendet werden. Insbesondere
+statt der im Schweizer DSG verwendeten Begriffe „Bearbeitung" von
+„Personendaten", „überwiegendes Interesse" und „besonders schützenswerte
+Personendaten" werden die in der DSGVO verwendeten Begriffe „Verarbeitung" von
+„personenbezogenen Daten" sowie „berechtigtes Interesse" und „besondere
+Kategorien von Daten" verwendet. Die gesetzliche Bedeutung der Begriffe wird
+jedoch im Rahmen der Geltung des Schweizer DSG weiterhin nach dem Schweizer
+DSG bestimmt.</p>
+
+<h2 id="mOverview">Übersicht der Verarbeitungen</h2>
+<p>Die nachfolgende Übersicht fasst die Arten der verarbeiteten Daten und die
+Zwecke ihrer Verarbeitung zusammen und verweist auf die betroffenen
+Personen.</p>
+<h3>Arten der verarbeiteten Daten</h3>
+<ul>
+  <li>Bestandsdaten.</li>
+  <li>Kontaktdaten.</li>
+  <li>Inhaltsdaten.</li>
+  <li>Nutzungsdaten.</li>
+  <li>Meta-, Kommunikations- und Verfahrensdaten.</li>
+  <li>Protokolldaten.</li>
+</ul>
+<h3>Kategorien betroffener Personen</h3>
+<ul>
+  <li>Nutzer.</li>
+  <li>Kommunikationspartner.</li>
+</ul>
+<h3>Zwecke der Verarbeitung</h3>
+<ul>
+  <li>Erbringung vertraglicher Leistungen und Erfüllung vertraglicher Pflichten.</li>
+  <li>Kommunikation.</li>
+  <li>Sicherheitsmaßnahmen.</li>
+  <li>Organisations- und Verwaltungsverfahren.</li>
+  <li>Feedback.</li>
+  <li>Bereitstellung unseres Onlineangebotes und Nutzerfreundlichkeit.</li>
+  <li>Informationstechnische Infrastruktur.</li>
+  {% if analytics and analytics.website_id %}
+  <li>Reichweitenmessung.</li>
+  {% endif %}
+</ul>
+
+<h2 id="m27">Sicherheitsmaßnahmen</h2>
+<p>Wir treffen nach Maßgabe der gesetzlichen Vorgaben unter Berücksichtigung
+des Stands der Technik, der Implementierungskosten und der Art, des Umfangs,
+der Umstände und der Zwecke der Verarbeitung sowie der unterschiedlichen
+Eintrittswahrscheinlichkeiten und des Ausmaßes der Bedrohung der Rechte und
+Freiheiten natürlicher Personen geeignete technische und organisatorische
+Maßnahmen, um ein dem Risiko angemessenes Schutzniveau zu gewährleisten.</p>
+<p>Zu den Maßnahmen gehören insbesondere die Sicherung der Vertraulichkeit,
+Integrität und Verfügbarkeit von Daten durch Kontrolle des physischen und
+elektronischen Zugangs zu den Daten als auch des sie betreffenden Zugriffs,
+der Eingabe, der Weitergabe, der Sicherung der Verfügbarkeit und ihrer
+Trennung. Des Weiteren haben wir Verfahren eingerichtet, die eine Wahrnehmung
+von Betroffenenrechten, die Löschung von Daten und Reaktionen auf die
+Gefährdung der Daten gewährleisten. Ferner berücksichtigen wir den Schutz
+personenbezogener Daten bereits bei der Entwicklung bzw. Auswahl von Hardware,
+Software sowie Verfahren entsprechend dem Prinzip des Datenschutzes, durch
+Technikgestaltung und durch datenschutzfreundliche Voreinstellungen.</p>
+<p>Sicherung von Online-Verbindungen durch TLS-/SSL-Verschlüsselungstechnologie
+(HTTPS): Um die Daten der Nutzer, die über unsere Online-Dienste übertragen
+werden, vor unerlaubten Zugriffen zu schützen, setzen wir auf die
+TLS-/SSL-Verschlüsselungstechnologie. Secure Sockets Layer (SSL) und Transport
+Layer Security (TLS) sind die Eckpfeiler der sicheren Datenübertragung im
+Internet. Diese Technologien verschlüsseln die Informationen, die zwischen der
+Website oder App und dem Browser des Nutzers (oder zwischen zwei Servern)
+übertragen werden, wodurch die Daten vor unbefugtem Zugriff geschützt sind.
+TLS, als die weiterentwickelte und sicherere Version von SSL, gewährleistet,
+dass alle Datenübertragungen den höchsten Sicherheitsstandards entsprechen.
+Wenn eine Website durch ein SSL-/TLS-Zertifikat gesichert ist, wird dies durch
+die Anzeige von HTTPS in der URL signalisiert. Dies dient als ein Indikator für
+die Nutzer, dass ihre Daten sicher und verschlüsselt übertragen werden.</p>
+
+<h2 id="m25">Übermittlung von personenbezogenen Daten</h2>
+<p>Im Rahmen unserer Verarbeitung von personenbezogenen Daten kommt es vor,
+dass diese an andere Stellen, Unternehmen, rechtlich selbstständige
+Organisationseinheiten oder Personen übermittelt beziehungsweise ihnen
+gegenüber offengelegt werden. Zu den Empfängern dieser Daten können z. B. mit
+IT-Aufgaben beauftragte Dienstleister gehören oder Anbieter von Diensten und
+Inhalten, die in eine Website eingebunden sind. In solchen Fällen beachten wir
+die gesetzlichen Vorgaben und schließen insbesondere entsprechende Verträge
+bzw. Vereinbarungen, die dem Schutz Ihrer Daten dienen, mit den Empfängern
+Ihrer Daten ab.</p>
+
+{# own text #}
+<h2 id="m24">Internationale Datentransfers</h2>
+<p>Alle von uns eingesetzten Dienstleister, die personenbezogene Daten
+speichern, tun dies auf Servern innerhalb der Europäischen Union. Einige
+dieser Dienstleister haben ihren Sitz jedoch in den USA (Cloudflare,
+DigitalOcean, Resend, Functional Software/Sentry, Google), sodass
+ein Zugriff aus den USA nicht vollständig ausgeschlossen werden kann. Für die
+USA besteht ein Angemessenheitsbeschluss der EU-Kommission für Unternehmen,
+die nach dem EU-US Data Privacy Framework (DPF) zertifiziert sind. Soweit ein
+Anbieter nicht zertifiziert ist, erfolgt die Übermittlung auf Grundlage der
+Standardvertragsklauseln der EU-Kommission (Art. 46 Abs. 2 lit. c) DSGVO).
+Mit allen Dienstleistern bestehen Verträge zur Auftragsverarbeitung (Art. 28
+DSGVO).</p>
+
+<h2 id="m12">Allgemeine Informationen zur Datenspeicherung und Löschung</h2>
+<p>Wir löschen personenbezogene Daten, die wir verarbeiten, gemäß den
+gesetzlichen Bestimmungen, sobald die zugrundeliegenden Einwilligungen
+widerrufen werden oder keine weiteren rechtlichen Grundlagen für die
+Verarbeitung bestehen. Dies betrifft Fälle, in denen der ursprüngliche
+Verarbeitungszweck entfällt oder die Daten nicht mehr benötigt werden.
+Ausnahmen von dieser Regelung bestehen, wenn gesetzliche Pflichten oder
+besondere Interessen eine längere Aufbewahrung oder Archivierung der Daten
+erfordern.</p>
+<p>Insbesondere müssen Daten, die aus handels- oder steuerrechtlichen Gründen
+aufbewahrt werden müssen oder deren Speicherung notwendig ist zur
+Rechtsverfolgung oder zum Schutz der Rechte anderer natürlicher oder
+juristischer Personen, entsprechend archiviert werden.</p>
+<p>Unsere Datenschutzhinweise enthalten zusätzliche Informationen zur
+Aufbewahrung und Löschung von Daten, die speziell für bestimmte
+Verarbeitungsprozesse gelten.</p>
+<p>Bei mehreren Angaben zur Aufbewahrungsdauer oder Löschungsfristen eines
+Datums, ist stets die längste Frist maßgeblich. Daten, die nicht mehr für den
+ursprünglich vorgesehenen Zweck, sondern aufgrund gesetzlicher Vorgaben oder
+anderer Gründe aufbewahrt werden, verarbeiten wir ausschließlich zu den
+Gründen, die ihre Aufbewahrung rechtfertigen.</p>
+<p>Aufbewahrung und Löschung von Daten: Die folgenden allgemeinen Fristen
+gelten für die Aufbewahrung und Archivierung nach deutschem Recht:</p>
+<ul>
+  <li>10 Jahre - Aufbewahrungsfrist für Bücher und Aufzeichnungen,
+  Jahresabschlüsse, Inventare, Lageberichte, Eröffnungsbilanz sowie die zu
+  ihrem Verständnis erforderlichen Arbeitsanweisungen und sonstigen
+  Organisationsunterlagen (§ 147 Abs. 1 Nr. 1 i.V.m. Abs. 3 AO, § 257 Abs. 1
+  Nr. 1 i.V.m. Abs. 4 HGB).</li>
+  <li>8 Jahre - Buchungsbelege, wie z. B. Rechnungen und Kostenbelege (§ 147
+  Abs. 1 Nr. 4 und 4a i.V.m. Abs. 3 Satz 1 AO, § 14b Abs. 1 UStG sowie § 257
+  Abs. 1 Nr. 4 i.V.m. Abs. 4 HGB).</li>
+  <li>6 Jahre - Übrige Geschäftsunterlagen: empfangene Handels- oder
+  Geschäftsbriefe, Wiedergaben der abgesandten Handels- oder Geschäftsbriefe,
+  sonstige Unterlagen, soweit sie für die Besteuerung von Bedeutung sind, z. B.
+  Stundenlohnzettel, Betriebsabrechnungsbögen, Kalkulationsunterlagen,
+  Preisauszeichnungen, aber auch Lohnabrechnungsunterlagen, soweit sie nicht
+  bereits Buchungsbelege sind und Kassenstreifen (§ 147 Abs. 1 Nr. 2, 3, 5
+  i.V.m. Abs. 3 AO, § 257 Abs. 1 Nr. 2 u. 3 i.V.m. Abs. 4 HGB).</li>
+  <li>3 Jahre - Daten, die erforderlich sind, um potenzielle Gewährleistungs-
+  und Schadensersatzansprüche oder ähnliche vertragliche Ansprüche und Rechte
+  zu berücksichtigen sowie damit verbundene Anfragen zu bearbeiten, basierend
+  auf früheren Geschäftserfahrungen und üblichen Branchenpraktiken, werden für
+  die Dauer der regulären gesetzlichen Verjährungsfrist von drei Jahren
+  gespeichert (§§ 195, 199 BGB).</li>
+</ul>
+
+<h2 id="m10">Rechte der betroffenen Personen</h2>
+<p>Rechte der betroffenen Personen aus der DSGVO: Ihnen stehen als Betroffene
+nach der DSGVO verschiedene Rechte zu, die sich insbesondere aus Art. 15 bis
+21 DSGVO ergeben:</p>
+<ul>
+  <li><strong>Widerspruchsrecht: Sie haben das Recht, aus Gründen, die sich aus
+  Ihrer besonderen Situation ergeben, jederzeit gegen die Verarbeitung der Sie
+  betreffenden personenbezogenen Daten, die aufgrund von Art. 6 Abs. 1 lit. e
+  oder f DSGVO erfolgt, Widerspruch einzulegen; dies gilt auch für ein auf
+  diese Bestimmungen gestütztes Profiling. Werden die Sie betreffenden
+  personenbezogenen Daten verarbeitet, um Direktwerbung zu betreiben, haben
+  Sie das Recht, jederzeit Widerspruch gegen die Verarbeitung der Sie
+  betreffenden personenbezogenen Daten zum Zwecke derartiger Werbung
+  einzulegen; dies gilt auch für das Profiling, soweit es mit solcher
+  Direktwerbung in Verbindung steht.</strong></li>
+  <li><strong>Widerrufsrecht bei Einwilligungen:</strong> Sie haben das Recht,
+  erteilte Einwilligungen jederzeit zu widerrufen.</li>
+  <li><strong>Auskunftsrecht:</strong> Sie haben das Recht, eine Bestätigung
+  darüber zu verlangen, ob betreffende Daten verarbeitet werden und auf
+  Auskunft über diese Daten sowie auf weitere Informationen und Kopie der
+  Daten entsprechend den gesetzlichen Vorgaben.</li>
+  <li><strong>Recht auf Berichtigung:</strong> Sie haben entsprechend den
+  gesetzlichen Vorgaben das Recht, die Vervollständigung der Sie betreffenden
+  Daten oder die Berichtigung der Sie betreffenden unrichtigen Daten zu
+  verlangen.</li>
+  <li><strong>Recht auf Löschung und Einschränkung der Verarbeitung:</strong>
+  Sie haben nach Maßgabe der gesetzlichen Vorgaben das Recht, zu verlangen,
+  dass Sie betreffende Daten unverzüglich gelöscht werden, bzw. alternativ
+  nach Maßgabe der gesetzlichen Vorgaben eine Einschränkung der Verarbeitung
+  der Daten zu verlangen.</li>
+  <li><strong>Recht auf Datenübertragbarkeit:</strong> Sie haben das Recht, Sie
+  betreffende Daten, die Sie uns bereitgestellt haben, nach Maßgabe der
+  gesetzlichen Vorgaben in einem strukturierten, gängigen und
+  maschinenlesbaren Format zu erhalten oder deren Übermittlung an einen
+  anderen Verantwortlichen zu fordern.</li>
+  <li><strong>Beschwerde bei Aufsichtsbehörde:</strong> Unbeschadet eines
+  anderweitigen verwaltungsrechtlichen oder gerichtlichen Rechtsbehelfs haben
+  Sie das Recht auf Beschwerde bei einer Datenschutzaufsichtsbehörde, wenn Sie
+  der Ansicht sind, dass die Verarbeitung Ihrer personenbezogenen Daten gegen
+  die DSGVO verstößt. Die Beschwerde kann insbesondere bei einer
+  Aufsichtsbehörde in dem Mitgliedstaat Ihres gewöhnlichen Aufenthaltsorts,
+  Ihres Arbeitsplatzes oder des Orts des mutmaßlichen Verstoßes eingelegt
+  werden.</li>
+</ul>
+{# own text #}
+<p><strong>Selbstbedienung für Kontoinhaber:</strong> Wenn Sie ein Konto
+haben, können Sie auf der Kontoseite (<a href="/login">/login</a>) unter
+„Your data &amp; account deletion" jederzeit eine Kopie aller bei diesem Spiel
+zu Ihrem Konto gespeicherten Daten als Datei (JSON) herunterladen („Download
+my data"). Ihr Konto löschen Sie auf der
+<a href="https://login.dharamgames.com/account">Kontoseite von dharamgames</a> („Delete my account");
+dabei werden auch alle Spieldaten dieses Spiels sofort gelöscht. Für alle
+anderen Anliegen genügt eine E-Mail an
+<a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+
+<h2 id="m225">Bereitstellung des Onlineangebots und Webhosting</h2>
+<p>Wir verarbeiten die Daten der Nutzer, um ihnen unsere Online-Dienste zur
+Verfügung stellen zu können. Zu diesem Zweck verarbeiten wir die IP-Adresse
+des Nutzers, die notwendig ist, um die Inhalte und Funktionen unserer
+Online-Dienste an den Browser oder das Endgerät der Nutzer zu
+übermitteln.</p>
+<ul class="m-elements">
+  <li><strong>Verarbeitete Datenarten:</strong> Nutzungsdaten (z. B.
+  Seitenaufrufe, verwendete Gerätetypen und Betriebssysteme, Interaktionen mit
+  Inhalten und Funktionen); Meta-, Kommunikations- und Verfahrensdaten (z. B.
+  IP-Adressen, Zeitangaben, Identifikationsnummern); Protokolldaten (z. B.
+  Fehlerprotokolle).</li>
+  <li><strong>Betroffene Personen:</strong> Nutzer (z. B. Webseitenbesucher,
+  Nutzer von Onlinediensten).</li>
+  <li><strong>Zwecke der Verarbeitung und berechtigte Interessen:</strong>
+  Bereitstellung unseres Onlineangebotes und Nutzerfreundlichkeit;
+  Informationstechnische Infrastruktur (Betrieb und Bereitstellung von
+  Informationssystemen und technischen Geräten (Computer, Server etc.)).
+  Sicherheitsmaßnahmen.</li>
+  <li><strong>Aufbewahrung und Löschung:</strong> Löschung entsprechend Angaben
+  im Abschnitt „Allgemeine Informationen zur Datenspeicherung und
+  Löschung".</li>
+  <li><strong>Rechtsgrundlagen:</strong> Berechtigte Interessen (Art. 6 Abs. 1
+  S. 1 lit. f) DSGVO).</li>
+</ul>
+<p><strong>Weitere Hinweise zu Verarbeitungsprozessen, Verfahren und
+Diensten:</strong></p>
+<ul class="m-elements">
+  <li><strong>Bereitstellung Onlineangebot auf gemietetem Speicherplatz:</strong>
+  Für die Bereitstellung unseres Onlineangebotes nutzen wir Speicherplatz,
+  Rechenkapazität und Software, die wir von einem entsprechenden
+  Serveranbieter (auch „Webhoster" genannt) mieten oder anderweitig beziehen;
+  <strong>Rechtsgrundlagen:</strong> Berechtigte Interessen (Art. 6 Abs. 1 S. 1
+  lit. f) DSGVO).</li>
+  {# own text #}
+  <li><strong>DigitalOcean:</strong> Unsere Server (Spiel und Datenbank
+  {% if analytics and analytics.website_id %}sowie Reichweitenmessung{% endif %})
+  werden bei DigitalOcean, LLC (USA) im Rechenzentrum Frankfurt am Main betrieben; <strong>Rechtsgrundlagen:</strong>
+  Berechtigte Interessen (Art. 6 Abs. 1 S. 1 lit. f) DSGVO);
+  <strong>Datenschutzerklärung:</strong>
+  <a href="https://www.digitalocean.com/legal/privacy-policy" rel="nofollow">https://www.digitalocean.com/legal/privacy-policy</a>.</li>
+  {# own text #}
+  <li><strong>Content-Delivery-Netzwerk und Schutz vor Angriffen
+  (Cloudflare):</strong> Alle Aufrufe unseres Onlineangebots werden über das
+  Netzwerk der Cloudflare, Inc. (USA) geleitet. Cloudflare verarbeitet dabei insbesondere die IP-Adresse und
+  technische Angaben zum Aufruf, um die Inhalte schnell auszuliefern und die
+  Website vor Überlastung und Angriffen (z. B. DDoS) zu schützen;
+  <strong>Rechtsgrundlagen:</strong> Berechtigte Interessen (Art. 6 Abs. 1 S. 1
+  lit. f) DSGVO); <strong>Datenschutzerklärung:</strong>
+  <a href="https://www.cloudflare.com/privacypolicy/" rel="nofollow">https://www.cloudflare.com/privacypolicy/</a>.</li>
+  {# own text: replaces the generator's generic log-file paragraph, which
+     promised a 30-day maximum the rotation can't guarantee #}
+  <li><strong>Protokolle (Logfiles):</strong> Unser Server führt keine
+  Zugriffsprotokolle, in denen jeder Seitenaufruf mit IP-Adresse gespeichert
+  wird. Protokolliert werden nur Fehler, ungewöhnlich langsame Anfragen,
+  minütliche Zugriffszahlen und Hinweise auf missbräuchliche Nutzung (z. B.
+  zu viele Anfragen). Spieler-Kennungen und IP-Adressen erscheinen darin
+  ausschließlich in gekürzter, gehashter Form, nicht im Klartext. Die
+  Protokolle werden automatisch fortlaufend überschrieben;
+  <strong>Rechtsgrundlagen:</strong> Berechtigte Interessen (Art. 6 Abs. 1 S. 1
+  lit. f) DSGVO).</li>
+</ul>
+
+{# own text #}
+<h2 id="m134">Cookies und Speicherung im Browser</h2>
+<p>Wir speichern nur Informationen in Ihrem Browser, die für den Betrieb des
+Spiels technisch unbedingt erforderlich sind (§ 25 Abs. 2 Nr. 2 TDDDG). Eine
+Einwilligung ist dafür nicht erforderlich. Wir verwenden keine Cookies zu
+Analyse-, Tracking- oder Werbezwecken.</p>
+<ul class="m-elements">
+  <li><strong><code>pid</code> (Cookie, 1 Jahr):</strong> eine zufällige
+  Spieler-Kennung, damit Ihr Fortschritt beim Tagesrätsel erhalten bleibt.
+  Wird bei Nutzung etwa monatlich erneuert.</li>
+  <li><strong><code>ld_user</code> (Cookie, 1 Jahr, nur mit Konto):</strong>
+  Konto-Kennung und E-Mail-Adresse, um „Angemeldet als …" anzuzeigen, sowie
+  die Kennung der Anmeldung auf login.dharamgames.com, aus der sie stammt.</li>
+  <li><strong><code>ld_sso</code> (Cookie, 10 Minuten):</strong> nur während
+  der Weiterleitung zu login.dharamgames.com und zurück: ein Zufallswert, der
+  die Antwort diesem Browser zuordnet, und die Seite, zu der Sie
+  zurückkehren.</li>
+  <li><strong><code>dg_checked</code> (Cookie, 12 Stunden):</strong> merkt
+  sich, dass bereits geprüft wurde, ob Sie auf login.dharamgames.com
+  angemeldet sind, damit dies nicht bei jedem Seitenaufruf erneut
+  geschieht.</li>
+  <li><strong><code>ld_theme</code> (lokaler Speicher des Browsers):</strong>
+  Ihre Wahl zwischen hellem und dunklem Design.</li>
+  <li><strong><code>loandle-help-seen</code> und <code>loandle-pour-intro</code>
+  (lokaler Speicher des Browsers):</strong> ob Sie die Erklärungen „How to
+  play" und zum Gießen („Pour") schon gesehen haben, damit sie sich nicht
+  erneut von selbst öffnen.</li>
+</ul>
+<p>Sie können Cookies und den lokalen Speicher jederzeit in Ihrem Browser
+löschen; das Spiel beginnt dann mit einer neuen Kennung.
+<strong>Rechtsgrundlagen:</strong> § 25 Abs. 2 Nr. 2 TDDDG; für die
+anschließende Verarbeitung Vertragserfüllung (Art. 6 Abs. 1 S. 1 lit. b)
+DSGVO) bzw. berechtigte Interessen (Art. 6 Abs. 1 S. 1 lit. f) DSGVO).</p>
+
+{# own text #}
+<h2 id="mGame">Spielen ohne Konto</h2>
+<p>Das Spiel kann ohne Anmeldung genutzt werden. Dabei speichern wir unter der
+zufälligen Kennung aus dem Cookie <code>pid</code> Ihren Fortschritt beim
+Tagesrätsel und in Ihrem aktuellen Übungsspiel (das Wortpaar, Ihre
+Rateversuche, ob und wo Sie „Pour" genutzt haben, gelöst oder nicht). Wir
+können diese Kennung keiner Person zuordnen.</p>
+<ul class="m-elements">
+  <li><strong>Aufbewahrung und Löschung:</strong> Spieldaten werden 30 Tage nach
+  dem jeweiligen Rätseltag automatisch gelöscht, ein Übungsspiel 30 Tage nach
+  dem letzten Spielzug.</li>
+  <li><strong>Rechtsgrundlagen:</strong> Vertragserfüllung (Art. 6 Abs. 1 S. 1
+  lit. b) DSGVO); Berechtigte Interessen (Art. 6 Abs. 1 S. 1 lit. f)
+  DSGVO).</li>
+</ul>
+
+<h2 id="m367">Registrierung, Anmeldung und Nutzerkonto</h2>
+{# generator text, adjusted: login is by one-time email code (no username or
+   password), at our own login site login.dharamgames.com (sso.py) #}
+<p>Nutzer können ein Nutzerkonto anlegen, um ihre Statistiken und Serien
+geräteübergreifend zu behalten. Die Registrierung
+und Anmeldung erfolgt nicht auf dieser Website, sondern mit dem
+dharamgames-Konto auf login.dharamgames.com, unserer eigenen Anmeldeseite für
+alle unsere Spiele. Dafür ist nur eine E-Mail-Adresse erforderlich; die
+Anmeldung erfolgt mit einem Einmal-Code, der an diese Adresse gesendet wird.
+Ein Passwort gibt es nicht. Welche Daten dort verarbeitet werden
+(einschließlich des Versands der Codes), beschreibt die
+<a href="https://dharamgames.com/datenschutz">Datenschutzerklärung von dharamgames.com</a>.</p>
+{# own text #}
+<p>Wenn Sie nicht angemeldet sind, leiten wir Ihren Browser beim Aufruf des
+Spiels einmal (danach frühestens nach 12 Stunden wieder) zu
+login.dharamgames.com und sofort zurück, um zu prüfen, ob Sie dort bereits
+angemeldet sind, etwa über eines unserer anderen Spiele. Sind Sie es, werden
+Sie hier ohne erneute Eingabe angemeldet. Melden Sie sich an, übermittelt
+login.dharamgames.com unserem Server Ihre Konto-Kennung, Ihre E-Mail-Adresse
+und die Kennung der Anmeldung. Etwa alle 12 Stunden fragt unser Server dort
+nach, ob diese Anmeldung noch besteht; endet sie (z. B. durch „Überall
+abmelden"), werden Sie auch hier abgemeldet.</p>
+{# own text #}
+<ul class="m-elements">
+  <li><strong>Verarbeitete Datenarten:</strong> Bestandsdaten (E-Mail-Adresse,
+  Konto-Kennung, Zeitpunkt der Registrierung und letzten Anmeldung);
+  Nutzungsdaten (gespielte Rätsel, Ergebnisse).</li>
+  <li><strong>Betroffene Personen:</strong> Nutzer (z. B. Webseitenbesucher,
+  Nutzer von Onlinediensten).</li>
+  <li><strong>Zwecke der Verarbeitung und berechtigte Interessen:</strong>
+  Erbringung vertraglicher Leistungen und Erfüllung vertraglicher Pflichten;
+  Sicherheitsmaßnahmen; Organisations- und Verwaltungsverfahren.
+  Bereitstellung unseres Onlineangebotes und Nutzerfreundlichkeit.</li>
+  <li><strong>Aufbewahrung und Löschung:</strong> bis zur Löschung des Kontos
+  durch den Nutzer (siehe „Selbstbedienung für Kontoinhaber" oben),
+  spätestens aber, wenn das dharamgames-Konto 1 Jahr lang in keinem unserer
+  Spiele genutzt wurde (keine Anmeldung, kein gespieltes Rätsel): Wir
+  benachrichtigen dich dann 30 Tage vorher per E-Mail, und wird das Konto
+  auch danach nicht genutzt, wird es gelöscht. Einmal anmelden oder spielen
+  innerhalb der 30 Tage genügt, um es zu behalten. Wird das dharamgames-Konto
+  gelöscht, löschen wir die Spieldaten dieses Spiels sofort; aus
+  verschlüsselten Datensicherungen verschwinden die Daten spätestens nach
+  190 Tagen (siehe „Datensicherung").</li>
+  <li><strong>Rechtsgrundlagen:</strong> Vertragserfüllung und vorvertragliche
+  Anfragen (Art. 6 Abs. 1 S. 1 lit. b) DSGVO). Berechtigte Interessen (Art. 6
+  Abs. 1 S. 1 lit. f) DSGVO).</li>
+</ul>
+<p><strong>Weitere Hinweise zu Verarbeitungsprozessen, Verfahren und
+Diensten:</strong></p>
+<ul class="m-elements">
+  <li><strong>Profile der Nutzer sind nicht öffentlich:</strong> Die Profile der
+  Nutzer sind öffentlich nicht sichtbar und nicht zugänglich.</li>
+</ul>
+
+<h2 id="m182">Kontakt- und Anfrageverwaltung</h2>
+<p>Bei der Kontaktaufnahme mit uns (z. B. per Post, Kontaktformular oder
+E-Mail) werden die Angaben der anfragenden Personen verarbeitet, soweit dies
+zur Beantwortung der Kontaktanfragen und etwaiger angefragter Maßnahmen
+erforderlich ist.</p>
+<ul class="m-elements">
+  <li><strong>Verarbeitete Datenarten:</strong> Kontaktdaten (z. B. Name und
+  E-Mail-Adresse); Inhaltsdaten (z. B. textliche Nachrichten sowie die sie
+  betreffenden Informationen, wie z. B. Zeitpunkt der Erstellung). Meta-,
+  Kommunikations- und Verfahrensdaten (z. B. Zeitangaben, beteiligte
+  Personen).</li>
+  <li><strong>Betroffene Personen:</strong> Kommunikationspartner.</li>
+  <li><strong>Zwecke der Verarbeitung und berechtigte Interessen:</strong>
+  Kommunikation; Organisations- und Verwaltungsverfahren; Feedback (z. B.
+  Sammeln von Feedback via Online-Formular). Bereitstellung unseres
+  Onlineangebotes und Nutzerfreundlichkeit.</li>
+  <li><strong>Aufbewahrung und Löschung:</strong> Anfragen werden gelöscht,
+  sobald sie abschließend bearbeitet sind, soweit keine gesetzlichen
+  Aufbewahrungspflichten bestehen (siehe „Allgemeine Informationen zur
+  Datenspeicherung und Löschung").</li>
+  <li><strong>Rechtsgrundlagen:</strong> Berechtigte Interessen (Art. 6 Abs. 1
+  S. 1 lit. f) DSGVO). Vertragserfüllung und vorvertragliche Anfragen (Art. 6
+  Abs. 1 S. 1 lit. b) DSGVO).</li>
+</ul>
+<p><strong>Weitere Hinweise zu Verarbeitungsprozessen, Verfahren und
+Diensten:</strong></p>
+<ul class="m-elements">
+  <li><strong>Kontaktformular:</strong> Bei Kontaktaufnahme über unser
+  Kontaktformular, per E-Mail oder anderen Kommunikationswegen, verarbeiten
+  wir die uns übermittelten personenbezogenen Daten zur Beantwortung und
+  Bearbeitung des jeweiligen Anliegens. Dies umfasst in der Regel Angaben wie
+  Name, Kontaktinformationen und gegebenenfalls weitere Informationen, die uns
+  mitgeteilt werden und zur angemessenen Bearbeitung erforderlich sind. Wir
+  nutzen diese Daten ausschließlich für den angegebenen Zweck der
+  Kontaktaufnahme und Kommunikation; <strong>Rechtsgrundlagen:</strong>
+  Vertragserfüllung und vorvertragliche Anfragen (Art. 6 Abs. 1 S. 1 lit. b)
+  DSGVO), Berechtigte Interessen (Art. 6 Abs. 1 S. 1 lit. f) DSGVO).</li>
+  {# own text: replaces the generator's "E-Mail-Versand und -Hosting" #}
+  <li><strong>Übermittlung und Postfach:</strong> Nachrichten aus dem
+  Kontaktformular werden nicht auf dieser Website gespeichert, sondern über
+  Resend (Resend, Inc., USA; Speicherort: EU) als E-Mail an
+  {{ contact_email }} gesendet. E-Mails an diese Adresse werden von Cloudflare
+  (Cloudflare Email Routing) an unser Postfach bei Google (Gmail, Google
+  Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland)
+  weitergeleitet und dort gespeichert. Bitte beachten Sie, dass E-Mails im
+  Internet zwar in der Regel auf dem Transportweg, aber nicht Ende-zu-Ende
+  verschlüsselt sind; <strong>Rechtsgrundlagen:</strong> Berechtigte Interessen
+  (Art. 6 Abs. 1 S. 1 lit. f) DSGVO).</li>
+</ul>
+
+{% if analytics and analytics.website_id %}
+{# own text #}
+<h2 id="m263">Reichweitenmessung</h2>
+<p>Zur Reichweitenmessung nutzen wir <strong>Umami</strong>, eine Software,
+die wir selbst auf unserem eigenen Server bei DigitalOcean (Frankfurt am Main)
+betreiben. Umami setzt keine Cookies und speichert nichts auf Ihrem Gerät.
+Besuche werden nur als anonyme Summen gezählt (z. B. aufgerufene Seiten,
+Herkunftsseite, Land, Gerätetyp sowie einzelne Spielereignisse wie „Rätsel
+begonnen" oder „Ergebnis geteilt"). Ihre IP-Adresse dient nur der Bestimmung
+des Landes und wird nicht gespeichert; die anonyme Besucherkennung wechselt
+täglich, sodass Sie von einem Tag zum nächsten nicht wiedererkannt werden.
+Es werden keine Daten an Dritte weitergegeben.</p>
+<ul class="m-elements">
+  <li><strong>Verarbeitete Datenarten:</strong> Nutzungsdaten (z. B.
+  Seitenaufrufe, Interaktionen mit Inhalten und Funktionen, verwendete
+  Gerätetypen und Betriebssysteme).</li>
+  <li><strong>Betroffene Personen:</strong> Nutzer (z. B.
+  Webseitenbesucher).</li>
+  <li><strong>Zwecke der Verarbeitung und berechtigte Interessen:</strong>
+  Reichweitenmessung; Verbesserung des Spiels.</li>
+  <li><strong>Rechtsgrundlagen:</strong> Berechtigte Interessen (Art. 6 Abs. 1
+  S. 1 lit. f) DSGVO) an einer datensparsamen Reichweitenmessung.</li>
+</ul>
+{% endif %}
+
+{# own text #}
+<h2 id="mErrors">Fehlerüberwachung</h2>
+<p>Um technische Fehler schnell zu erkennen und zu beheben, nutzen wir den
+Dienst Sentry (Functional Software, Inc., USA; Speicherort: EU). Tritt auf unserem Server ein
+Fehler auf, wird ein Fehlerbericht mit technischen Angaben (z. B. Zeitpunkt,
+betroffene Seite, Fehlermeldung) übermittelt. Sentry wird nur auf dem Server
+eingesetzt, nicht in Ihrem Browser. E-Mail-Adressen, IP-Adressen, Cookies und
+Formularinhalte werden vor der Übermittlung entfernt; Spieler-Kennungen werden
+nur in gehashter Form übermittelt.</p>
+<ul class="m-elements">
+  <li><strong>Rechtsgrundlagen:</strong> Berechtigte Interessen (Art. 6 Abs. 1
+  S. 1 lit. f) DSGVO) an einem stabilen und sicheren Betrieb.</li>
+  <li><strong>Datenschutzerklärung:</strong>
+  <a href="https://sentry.io/privacy/" rel="nofollow">https://sentry.io/privacy/</a>.</li>
+</ul>
+
+{# own text #}
+<h2 id="mBackup">Datensicherung</h2>
+<p>Um Datenverlust zu vermeiden, erstellen wir jede Nacht eine Sicherungskopie
+unserer Datenbank. Sie wird vor dem Hochladen verschlüsselt und bei Cloudflare
+(Cloudflare R2, Speicherort: Westeuropa) gespeichert; Cloudflare kann den
+Inhalt nicht lesen. Sicherungskopien werden automatisch gelöscht, die
+langlebigsten (monatlichen) nach 190 Tagen. Gelöschte Daten, z. B. eines
+gelöschten Kontos, können daher bis zu 190 Tage in diesen verschlüsselten
+Kopien enthalten sein. Wird eine Sicherung zurückgespielt, löschen wir die
+seither gelöschten Konten erneut.</p>
+<ul class="m-elements">
+  <li><strong>Rechtsgrundlagen:</strong> Berechtigte Interessen (Art. 6 Abs. 1
+  S. 1 lit. f) DSGVO) an der Sicherheit und Verfügbarkeit der Daten.</li>
+</ul>
+
+<h2 id="m42">Begriffsdefinitionen</h2>
+<p>In diesem Abschnitt erhalten Sie eine Übersicht über die in dieser
+Datenschutzerklärung verwendeten Begrifflichkeiten. Soweit die
+Begrifflichkeiten gesetzlich definiert sind, gelten deren gesetzliche
+Definitionen. Die nachfolgenden Erläuterungen sollen dagegen vor allem dem
+Verständnis dienen.</p>
+<ul class="glossary">
+  <li><strong>Bestandsdaten:</strong> Bestandsdaten umfassen wesentliche
+  Informationen, die für die Identifikation und Verwaltung von
+  Vertragspartnern, Benutzerkonten, Profilen und ähnlichen Zuordnungen
+  notwendig sind. Diese Daten können u.a. persönliche und demografische
+  Angaben wie Namen, Kontaktinformationen (Adressen, Telefonnummern,
+  E-Mail-Adressen), Geburtsdaten und spezifische Identifikatoren
+  (Benutzer-IDs) beinhalten. Bestandsdaten bilden die Grundlage für jegliche
+  formelle Interaktion zwischen Personen und Diensten, Einrichtungen oder
+  Systemen, indem sie eine eindeutige Zuordnung und Kommunikation
+  ermöglichen.</li>
+  <li><strong>Inhaltsdaten:</strong> Inhaltsdaten umfassen Informationen, die im
+  Zuge der Erstellung, Bearbeitung und Veröffentlichung von Inhalten aller Art
+  generiert werden. Diese Kategorie von Daten kann Texte, Bilder, Videos,
+  Audiodateien und andere multimediale Inhalte einschließen, die auf
+  verschiedenen Plattformen und Medien veröffentlicht werden. Inhaltsdaten
+  sind nicht nur auf den eigentlichen Inhalt beschränkt, sondern beinhalten
+  auch Metadaten, die Informationen über den Inhalt selbst liefern, wie Tags,
+  Beschreibungen, Autoreninformationen und Veröffentlichungsdaten.</li>
+  <li><strong>Kontaktdaten:</strong> Kontaktdaten sind essentielle
+  Informationen, die die Kommunikation mit Personen oder Organisationen
+  ermöglichen. Sie umfassen u.a. Telefonnummern, postalische Adressen und
+  E-Mail-Adressen, sowie Kommunikationsmittel wie soziale Medien-Handles und
+  Instant-Messaging-Identifikatoren.</li>
+  <li><strong>Meta-, Kommunikations- und Verfahrensdaten:</strong> Meta-,
+  Kommunikations- und Verfahrensdaten sind Kategorien, die Informationen über
+  die Art und Weise enthalten, wie Daten verarbeitet, übermittelt und
+  verwaltet werden. Meta-Daten, auch bekannt als Daten über Daten, umfassen
+  Informationen, die den Kontext, die Herkunft und die Struktur anderer Daten
+  beschreiben. Sie können Angaben zur Dateigröße, dem Erstellungsdatum, dem
+  Autor eines Dokuments und den Änderungshistorien beinhalten.
+  Kommunikationsdaten erfassen den Austausch von Informationen zwischen
+  Nutzern über verschiedene Kanäle, wie E-Mail-Verkehr, Anrufprotokolle,
+  Nachrichten in sozialen Netzwerken und Chat-Verläufe, inklusive der
+  beteiligten Personen, Zeitstempel und Übertragungswege. Verfahrensdaten
+  beschreiben die Prozesse und Abläufe innerhalb von Systemen oder
+  Organisationen, einschließlich Workflow-Dokumentationen, Protokolle von
+  Transaktionen und Aktivitäten, sowie Audit-Logs, die zur Nachverfolgung und
+  Überprüfung von Vorgängen verwendet werden.</li>
+  <li><strong>Nutzungsdaten:</strong> Nutzungsdaten beziehen sich auf
+  Informationen, die erfassen, wie Nutzer mit digitalen Produkten,
+  Dienstleistungen oder Plattformen interagieren. Diese Daten umfassen eine
+  breite Palette von Informationen, die aufzeigen, wie Nutzer Anwendungen
+  nutzen, welche Funktionen sie bevorzugen, wie lange sie auf bestimmten
+  Seiten verweilen und über welche Pfade sie durch eine Anwendung navigieren.
+  Nutzungsdaten können auch die Häufigkeit der Nutzung, Zeitstempel von
+  Aktivitäten, IP-Adressen, Geräteinformationen und Standortdaten
+  einschließen. Sie sind besonders wertvoll für die Analyse des
+  Nutzerverhaltens, die Optimierung von Benutzererfahrungen, das
+  Personalisieren von Inhalten und das Verbessern von Produkten oder
+  Dienstleistungen. Darüber hinaus spielen Nutzungsdaten eine entscheidende
+  Rolle beim Erkennen von Trends, Vorlieben und möglichen Problembereichen
+  innerhalb digitaler Angebote.</li>
+  <li><strong>Personenbezogene Daten:</strong> „Personenbezogene Daten" sind
+  alle Informationen, die sich auf eine identifizierte oder identifizierbare
+  natürliche Person (im Folgenden „betroffene Person") beziehen; als
+  identifizierbar wird eine natürliche Person angesehen, die direkt oder
+  indirekt, insbesondere mittels Zuordnung zu einer Kennung wie einem Namen,
+  zu einer Kennnummer, zu Standortdaten, zu einer Online-Kennung (z. B.
+  Cookie) oder zu einem oder mehreren besonderen Merkmalen identifiziert
+  werden kann, die Ausdruck der physischen, physiologischen, genetischen,
+  psychischen, wirtschaftlichen, kulturellen oder sozialen Identität dieser
+  natürlichen Person sind.</li>
+  <li><strong>Protokolldaten:</strong> Protokolldaten sind Informationen über
+  Ereignisse oder Aktivitäten, die in einem System oder Netzwerk protokolliert
+  wurden. Diese Daten enthalten typischerweise Informationen wie Zeitstempel,
+  IP-Adressen, Benutzeraktionen, Fehlermeldungen und andere Details über die
+  Nutzung oder den Betrieb eines Systems. Protokolldaten werden oft zur
+  Analyse von Systemproblemen, zur Sicherheitsüberwachung oder zur Erstellung
+  von Leistungsberichten verwendet.</li>
+  <li><strong>Verantwortlicher:</strong> Als „Verantwortlicher" wird die
+  natürliche oder juristische Person, Behörde, Einrichtung oder andere Stelle,
+  die allein oder gemeinsam mit anderen über die Zwecke und Mittel der
+  Verarbeitung von personenbezogenen Daten entscheidet, bezeichnet.</li>
+  <li><strong>Verarbeitung:</strong> „Verarbeitung" ist jeder mit oder ohne
+  Hilfe automatisierter Verfahren ausgeführte Vorgang oder jede solche
+  Vorgangsreihe im Zusammenhang mit personenbezogenen Daten. Der Begriff
+  reicht weit und umfasst praktisch jeden Umgang mit Daten, sei es das
+  Erheben, das Auswerten, das Speichern, das Übermitteln oder das
+  Löschen.</li>
+</ul>
+<p class="seal"><a href="https://datenschutz-generator.de/" title="Rechtstext von Dr. Schwenke - für weitere Informationen bitte anklicken." target="_blank" rel="noopener noreferrer nofollow">Erstellt mit kostenlosem Datenschutz-Generator.de von Dr. Thomas Schwenke</a></p>
+{% endblock %}

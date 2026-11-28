@@ -1,0 +1,20 @@
+{# The masthead at the top of every page: the LOAN|DLE wordmark
+   (home link) in the centre; the account button on the left; How to play
+   (?) and the light/dark toggle on the right; a rule under it separating the title from
+   the page. On the game page (`date_label` set) a Newsprint-style dateline
+   follows: the puzzle number and the date, closed by a double rule. #}
+<div class="masthead">
+  <header class="topbar">
+    <div class="topbar-left">
+      {% include "partials/account-icon.html" %}
+    </div>
+    <a class="wordmark" href="/" aria-label="Loandle, today's puzzle"><span class="mark-a">Loan</span><span class="mark-b">dle</span></a>
+    <div class="topbar-actions">
+      {% include "partials/help.html" %}
+      {% include "partials/theme-toggle.html" %}
+    </div>
+  </header>
+  {% if date_label %}
+  <div class="dateline"><span>{% if state.mode == "daily" %}No. {{ state.number }}{% elif state.mode == "review" %}Puzzle #{{ state.n }}{% else %}Just for fun{% endif %}</span><span>{{ date_label }}</span></div>
+  {% endif %}
+</div>

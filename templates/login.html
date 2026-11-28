@@ -1,0 +1,43 @@
+{% extends "_legal.html" %}
+{% block title %}Account{% endblock %}
+{% block description %}Your Loandle account.{% endblock %}
+{# Logged out, this page is never shown: /login sends the player on to
+   login.dharamgames.com (app.py's login_page, sso.py). #}
+{# Logged in, the link sits right under the account tray instead (see below). #}
+{% block back_link %}{% if not (auth_enabled and account_logged_in) %}<a class="legal-back login-back" href="/">&larr; Back to the game</a>{% endif %}{% endblock %}
+{% block content %}
+{% if not (auth_enabled and account_logged_in) %}
+<h1>Sign-in isn't available right now</h1>
+<p>Please check back later.</p>
+
+{% else %}
+<h1>Account</h1>
+<section class="login-section">
+  <p>Logged in as <strong>{{ account_email }}</strong>.</p>
+  <button id="logout-btn" type="button">Log out</button>
+</section>
+<a class="legal-back login-back" href="/">&larr; Back to the game</a>
+
+{# Rarely needed, so collapsed, and at the very end of the page, just above
+   the footer (.account-data in style.css). #}
+<details class="account-data">
+  <summary>Your data &amp; account deletion</summary>
+
+  <h2>Download your data</h2>
+  <p>Everything Loandle stores about your account — your email and every
+  puzzle you've played — as a JSON file.</p>
+  <button id="export-btn" class="account-btn" type="button">Download my data</button>
+
+  <h2>Delete account</h2>
+  <p>You log in to Loandle with your dharamgames account. Deleting that
+  account on its own page deletes your login and your data in all our games,
+  including your stats and every puzzle you've played here. This can't be
+  undone. Encrypted backup copies are erased automatically within 190
+  days.</p>
+  <p><a href="{{ account_url }}">Go to your dharamgames account</a></p>
+  <p id="login-toast" class="toast" role="status" aria-live="polite"></p>
+</details>
+
+<script src="/static/login.js?v={{ static_v }}" defer></script>
+{% endif %}
+{% endblock %}

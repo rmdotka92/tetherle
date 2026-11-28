@@ -1,0 +1,36 @@
+{% extends "_legal.html" %}
+{% block title %}Contact{% endblock %}
+{% block description %}Get in touch with the maker of Loandle.{% endblock %}
+{% block content %}
+<h1>Contact</h1>
+<p>Found a bug, spotted a word that should (or shouldn't) count, or just want to say hello? Write to
+<a href="mailto:{{ contact_email }}">{{ contact_email }}</a>{% if contact_enabled %} or use the form below{% endif %}.</p>
+
+{% if contact_enabled %}
+<form id="contact-form" class="contact-form">
+  <label for="contact-name">Name <span class="contact-optional">(optional)</span></label>
+  <input id="contact-name" type="text" name="name" maxlength="100" autocomplete="name">
+
+  <label for="contact-email">Your email <span class="contact-optional">(so we can reply)</span></label>
+  <input id="contact-email" type="email" name="email" required maxlength="254" autocomplete="email">
+
+  <label for="contact-message">Message</label>
+  <textarea id="contact-message" name="message" required maxlength="5000" rows="7"></textarea>
+
+  {# The trap field (contact.py): hidden from people, filled in by bots. #}
+  <div class="contact-trap" aria-hidden="true">
+    <label for="contact-website">Website</label>
+    <input id="contact-website" type="text" name="website" tabindex="-1" autocomplete="off">
+  </div>
+
+  <button type="submit">Send message</button>
+  <p class="contact-note">Your message is sent to our inbox by email and not stored on this
+  website. See the <a href="/datenschutz">Datenschutzerklärung</a>.</p>
+</form>
+<p id="contact-success" class="auth-success" role="status" aria-live="polite" hidden>
+  Thanks — your message has been sent. We'll reply to the email address you gave.
+</p>
+<p id="contact-toast" class="toast" role="status" aria-live="polite"></p>
+<script src="/static/contact.js?v={{ static_v }}" defer></script>
+{% endif %}
+{% endblock %}

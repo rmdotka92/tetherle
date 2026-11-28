@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- Source for static/og-image.png, the picture chat apps show when someone
+     shares loandle.com. Regenerate with tools/og/render.sh after editing. -->
+<html><head><meta charset="UTF-8"><style>
+@font-face { font-family: "Fraunces"; font-weight: 600 800; src: url("../../static/fonts/fraunces-latin.woff2") format("woff2") }
+@font-face { font-family: "Libre Franklin"; font-weight: 400 700; src: url("../../static/fonts/librefranklin-latin.woff2") format("woff2") }
+html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden }
+body {
+  background: #0B2027; color: #EAF4F4; font-family: "Libre Franklin", sans-serif;
+  display: flex; align-items: center; justify-content: center; gap: 64px;
+}
+.text { display: flex; flex-direction: column; gap: 22px }
+.wordmark { margin: 0; font: 800 118px/1 "Fraunces", Georgia, serif; letter-spacing: -.02em }
+.wordmark span { color: #F2A65A }
+.tagline { margin: 0; font-size: 40px; font-weight: 600; color: #8FB4B9 }
+.boards { display: flex; gap: 22px }
+.rows { display: flex; flex-direction: column; gap: 6px }
+.row { display: flex; gap: 6px }
+.t { width: 46px; height: 46px; box-sizing: border-box; border-radius: 2px; display: grid; place-items: center;
+     font: 700 30px/1 "Libre Franklin", sans-serif; text-transform: uppercase; border: 3px solid #2A535C }
+.g { background: #2FA37C; border: 0 } .y { background: #E5C24A; color: #231C02; border: 0 } .x { background: #284850; border: 0 }
+.lock { background: #2FA37C; border: 0; box-shadow: inset 0 0 0 3px #F2A65A }
+.poured { outline: 3px solid rgba(242, 166, 90, .6); outline-offset: 5px; border-radius: 4px }
+</style></head><body>
+<div class="text">
+  <p class="wordmark">Loan<span>dle</span></p>
+  <p class="tagline">Two words. One pour.</p>
+</div>
+<div class="boards">
+  <div class="rows">
+    <div class="row poured"><div class="t x"></div><div class="t x"></div><div class="t y"></div><div class="t x"></div><div class="t x"></div></div>
+    <div class="row"><div class="t g"></div><div class="t g"></div><div class="t g"></div><div class="t g"></div><div class="t g"></div></div>
+    <div class="row"><div class="t"></div><div class="t"></div><div class="t"></div><div class="t"></div><div class="t"></div></div>
+    <div class="row"><div class="t"></div><div class="t"></div><div class="t"></div><div class="t"></div><div class="t"></div></div>
+  </div>
+  <div class="rows">
+    <div class="row"><div class="t x"></div><div class="t y"></div><div class="t x"></div><div class="t x"></div><div class="t x"></div></div>
+    <div class="row"><div class="t y"></div><div class="t x"></div><div class="t x"></div><div class="t x"></div><div class="t x"></div></div>
+    <div class="row"><div class="t lock"></div><div class="t"></div><div class="t"></div><div class="t lock"></div><div class="t"></div></div>
+    <div class="row"><div class="t"></div><div class="t"></div><div class="t"></div><div class="t"></div><div class="t"></div></div>
+  </div>
+</div>
+</body></html>

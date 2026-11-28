@@ -1,0 +1,15 @@
+{# Person icon, top left of the top bar (partials/top-bar.html).
+   Grey when logged out, green when logged in — driven server-side by
+   account_logged_in/account_email (see app.py's page_context()). Plain link,
+   no JS needed; hover tooltip is the native `title` attribute. #}
+{% if auth_enabled %}
+<a id="account-icon" class="icon-btn account-toggle"
+   href="/login"
+   data-state="{{ 'in' if account_logged_in else 'out' }}"
+   aria-label="{{ ('Logged in as ' + account_email) if account_logged_in else 'Not logged in' }}"
+   title="{{ ('Logged in as ' + account_email) if account_logged_in else 'Not logged in — click to sign in' }}">
+  <svg class="account-icon-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.4 0-8 2.2-8 5v1a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1c0-2.8-3.6-5-8-5Z"/>
+  </svg>
+</a>
+{% endif %}

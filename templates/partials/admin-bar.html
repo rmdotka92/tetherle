@@ -1,0 +1,25 @@
+{# Puzzle review (admin.py): shown above the game on /admin. The game below
+   is the real one, played under the admin's own id on a review date, so nothing
+   counts towards stats. Voting loads the next unreviewed puzzle. #}
+<nav class="admin-nav"><a href="/admin/stats">Player stats</a><a href="/admin/logout">Log out</a></nav>
+<section class="admin-bar" aria-label="Puzzle review" data-n="{{ review.puzzle.n }}">
+  <div class="admin-head">
+    <h2>Review #{{ review.puzzle.n }}</h2>
+  </div>
+  <p class="admin-meta">
+    {% if review.verdict %}You voted <b class="v-{{ review.verdict }}">{{ "up" if review.verdict == "up" else "down" }}</b>; voting again replaces it.{% endif %}
+    {% if review.played %}Already played as a daily puzzle.{% endif %}
+    Your guesses here don't count anywhere.
+  </p>
+  <div class="admin-votes">
+    <button type="button" class="vote-down" data-vote="down">Downvote · skip it</button>
+    <button type="button" class="vote-up" data-vote="up">Upvote · add to queue</button>
+  </div>
+  <p class="admin-msg" id="admin-msg" role="status"></p>
+  <details class="admin-answer">
+    <summary>Show answer</summary>
+    <p>{{ review.puzzle.w1 }} → {{ review.puzzle.w2 }}</p>
+  </details>
+  {% include "partials/admin-summary.html" %}
+</section>
+<script src="/static/admin.js?v={{ static_v }}" defer></script>

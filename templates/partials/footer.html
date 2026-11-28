@@ -1,0 +1,15 @@
+{# Shared site footer. Included by index.html and _legal.html. #}
+{# Spacer: soaks up the leftover height so the footer sits at the bottom of
+   the screen on short pages. #}
+<div class="footer-spacer" aria-hidden="true"></div>
+<footer class="site-footer">
+  <nav aria-label="Legal and info">
+    <a href="/about">About</a>
+    <a href="/contact">Contact</a>
+    <a href="/impressum">Impressum/Legal</a>
+    <a href="/privacy">Privacy/Datenschutz</a>
+  </nav>
+  <p class="footer-signoff"><a href="/about">Made with {% include "partials/pixel-heart.html" %} by Rahul</a></p>
+  <p class="footer-legal">&copy; {{ current_year }} loandle.com</p>
+  {% include "partials/dharamgames-mark.html" %}
+</footer>

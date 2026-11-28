@@ -1,0 +1,37 @@
+{# The admin's overview: tallies, what today and tomorrow play, and the
+   queue (the next free day takes the top one; ↑/↓ reorder it, and each row
+   shows the day it will play). Used by
+   the admin bar and the "all reviewed" page. `review` is admin.review_context. #}
+<div class="admin-summary">
+  <p class="admin-counts">
+    Reviewed {{ review.counts.up + review.counts.down }} of {{ review.counts.total }}
+    · {{ review.counts.up }} up · {{ review.counts.down }} down · {{ review.counts.left }} left
+  </p>
+  <ul class="admin-days">
+    {% for u in review.upcoming %}
+    <li><b>{{ u.label }}:</b>
+      {% if u.puzzle %}<span{% if u.slot is defined %} data-queue-slot="{{ u.slot }}"{% endif %}>#{{ u.puzzle.n }} <span class="admin-spoiler">{{ u.puzzle.w1 }} → {{ u.puzzle.w2 }}</span></span> ({{ "from the queue" if u.source == "queue" else "random" }}{% if u.pending %}, when the day starts{% endif %})
+      {% else %}a random puzzle, picked when the day starts{% endif %}
+      {% if u.label == "Today" and review.queue %}<button type="button" class="link-btn" id="replace-today">Replace with #{{ review.queue[0].n }}</button>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <details class="admin-queue"{% if not review.puzzle %} open{% endif %}>
+    <summary>Queue ({{ review.queue|length }})</summary>
+    {% if review.queue %}
+    <ol id="admin-queue">
+      {% for q in review.queue %}
+      <li data-n="{{ q.n }}" data-plays="{{ q.plays }}"><span class="admin-queue-day">{{ q.plays }}</span>
+        <span class="admin-queue-puzzle">#{{ q.n }} <span class="admin-spoiler">{{ q.w1 }} → {{ q.w2 }}</span></span>
+        <span class="admin-queue-actions">
+          <button type="button" class="link-btn" data-move="-1" aria-label="Move #{{ q.n }} up">↑</button><button type="button" class="link-btn" data-move="1" aria-label="Move #{{ q.n }} down">↓</button>
+          <a href="/admin?n={{ q.n }}">Play</a><button type="button" class="link-btn" data-unqueue="{{ q.n }}">Remove</button>
+        </span></li>
+      {% endfor %}
+    </ol>
+    <p class="admin-msg" id="queue-msg" role="status"></p>
+    {% else %}
+    <p>Empty. Upvote a puzzle to queue it; with nothing queued, each day gets a random puzzle.</p>
+    {% endif %}
+  </details>
+</div>

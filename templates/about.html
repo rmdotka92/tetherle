@@ -1,0 +1,31 @@
+{% extends "_legal.html" %}
+{% block title %}About{% endblock %}
+{% block description %}How Loandle works and who made it.{% endblock %}
+{% block content %}
+<h1>About Loandle</h1>
+
+<p>Loandle is a daily word game with two words and one loan. Solve Word 1,
+then Word 2, Wordle-style. Once per game you can pour one of your Word 1
+rows into Word 2 and see which of its letters Word 2 shares.</p>
+
+<h2>How it works</h2>
+<ul>
+  <li>Word 1 has six tries, Word 2 five. Green is the right letter in the
+  right spot, yellow is in the word but elsewhere, grey isn't in it.</li>
+  <li>From Word 2's third row on, you may pour one Word 1 row into it. Its
+  green letters stay behind; the others fall into Word 2. The ones Word 2
+  has lock in green where they belong, the rest turn grey on the keyboard.</li>
+  <li>Solve both words to win. The pour is optional, and your result shows
+  whether you used it.</li>
+  <li>Practice games are unlimited, use a fresh random pair each time and
+  don't count towards your stats.</li>
+</ul>
+<p>A new pair goes live every day at midnight (German time).</p>
+
+<p class="about-signoff">Made with {% include "partials/pixel-heart.html" %} by Rahul</p>
+
+<h2>Feedback</h2>
+<p>Found a word that should count, or one that shouldn't? Write via the
+<a href="/contact">contact form</a> or to
+<a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+{% endblock %}

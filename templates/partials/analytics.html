@@ -1,0 +1,10 @@
+{# Visitor analytics (Umami, see ANALYTICS in app.py). Included in the <head>
+   of home.html, index.html and _legal.html — never on admin pages.
+   cwTrack() records one of the shared moments (see
+   dharamgames-analytics/docs/events.md). It does nothing when the script
+   isn't there: analytics off (no ANALYTICS_WEBSITE_ID), blocked, or still
+   loading. Never pass anything that identifies a player, or the answer. #}
+<script>window.cwTrack=function(n,d){try{if(window.umami)window.umami.track(n,d)}catch(e){}};</script>
+{% if analytics and analytics.website_id %}
+<script defer src="{{ analytics.script_src }}" data-website-id="{{ analytics.website_id }}"{% if analytics.domains %} data-domains="{{ analytics.domains }}"{% endif %}></script>
+{% endif %}

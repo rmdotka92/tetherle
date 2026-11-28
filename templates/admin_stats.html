@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% include "_head.html" %}
+  <meta name="robots" content="noindex">
+  <title>Player stats — Loandle</title>
+  <link rel="stylesheet" href="/static/admin.css?v={{ static_v }}">
+</head>
+<body>
+  {% include "partials/top-bar.html" %}
+  <main class="admin">
+    <h1>Player stats</h1>
+    <p class="admin-note">
+      <a href="/admin">Puzzle review</a> · <a href="/admin/logout">Log out</a>
+    </p>
+    <p class="admin-note">
+      From the game's own database — a "player" is a browser (the <code>pid</code>
+      cookie) that made at least one move. Clearing cookies or a new device
+      counts as a new player. <strong>New</strong> = not seen in the previous
+      30 days: games of players without an account are deleted after 30 days, so
+      someone returning after a longer break counts again. Your own puzzle
+      review on /admin isn't counted. Today ({{ today }}) is live and still changing.
+    </p>
+
+    <nav class="range" aria-label="Date range">
+      {% for n in day_choices %}
+        <a href="/admin/stats?days={{ n }}"{% if n == num_days %} aria-current="page"{% endif %}>{{ n }} days</a>
+      {% endfor %}
+    </nav>
+
+    <h2>Summary</h2>
+    <table class="stats-table summary">
+      <tbody>
+        {% for t in tiles %}
+        <tr><th scope="row">{{ t.label }}</th><td class="num">{{ t.value }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>Players per day</h2>
+    <div class="trend" role="img" aria-label="Players per day, oldest to newest; numbers in the table below">
+      {% for d in trend %}
+      <div class="trend-col" title="{{ d.date }}: {{ d.players }} players{% if d.live %} (so far){% endif %}">
+        <div class="trend-bar{% if d.live %} live{% endif %}" style="height: {{ d.bar_pct }}%"></div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="trend-axis"><span>{{ trend[0].date }}</span><span>{{ trend[-1].date }}</span></div>
+
+    <div class="table-scroll">
+      <table class="stats-table grid days-table">
+        <colgroup>
+          <col class="c-date">
+          <col span="3" class="c-num">
+          <col class="c-num">
+          <col span="2" class="c-num">
+        </colgroup>
+        <thead>
+          <tr class="group">
+            <th rowspan="2" scope="col">Date</th>
+            <th colspan="3" scope="colgroup">Players</th>
+            <th rowspan="2" scope="col" class="num">Sign-ups</th>
+            <th colspan="2" scope="colgroup">Came back</th>
+          </tr>
+          <tr>
+            <th scope="col" class="num">Total</th>
+            <th scope="col" class="num">New</th>
+            <th scope="col" class="num">Logged in</th>
+            <th scope="col" class="num">Next day</th>
+            <th scope="col" class="num">After 7 days</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in days %}
+          <tr{% if d.live %} class="live"{% endif %}>
+            <td>{{ d.date }}{% if d.live %}<br><em>today</em>{% endif %}</td>
+            <td class="num">{{ d.players }}</td>
+            <td class="num">{{ d.new }}</td>
+            <td class="num">{{ d.logged_in }}</td>
+            <td class="num">{{ d.signups }}</td>
+            <td class="num">{{ d.d1 }}</td>
+            <td class="num">{{ d.d7 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="admin-note">"…" means that later day hasn't finished yet. On a phone, swipe the tables sideways for more columns.</p>
+
+    <h2>Puzzles</h2>
+    <div class="table-scroll">
+      <table class="stats-table grid puzzles-table">
+        <colgroup>
+          <col class="c-date">
+          <col class="c-no">
+          <col class="c-puzzle">
+          <col class="c-num">
+          <col span="4" class="c-num">
+          <col span="5" class="c-num">
+          <col class="c-dist">
+        </colgroup>
+        <thead>
+          <tr class="group">
+            <th rowspan="2" scope="col">Date</th>
+            <th rowspan="2" scope="col" class="num">No.</th>
+            <th rowspan="2" scope="col">Puzzle</th>
+            <th rowspan="2" scope="col" class="num">Players</th>
+            <th colspan="4" scope="colgroup">Outcome</th>
+            <th colspan="5" scope="colgroup">Solving</th>
+            <th rowspan="2" scope="col">Guesses used</th>
+          </tr>
+          <tr>
+            <th scope="col" class="num">Solved</th>
+            <th scope="col" class="num">Lost on Word 1</th>
+            <th scope="col" class="num">Lost on Word 2</th>
+            <th scope="col" class="num">Unfinished</th>
+            <th scope="col" class="num">Poured</th>
+            <th scope="col" class="num">Avg Word 1</th>
+            <th scope="col" class="num">Avg Word 2</th>
+            <th scope="col" class="num">Median time</th>
+            <th scope="col" class="num">Puzzle file</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in puzzles %}
+          <tr{% if s.live %} class="live"{% endif %}>
+            <td>{{ s.date }}{% if s.live %}<br><em>today</em>{% endif %}</td>
+            <td class="num">{{ s.number }}</td>
+            <td title="{{ s.puzzle }}">{{ s.puzzle }}</td>
+            <td class="num">{{ s.players }}</td>
+            <td class="num">{{ s.solved }}</td>
+            <td class="num">{{ s.lost_w1 }}</td>
+            <td class="num">{{ s.lost_w2 }}</td>
+            <td class="num">{{ s.unfinished }}</td>
+            <td class="num">{{ s.poured }}</td>
+            <td class="num">{{ s.avg_w1 }}</td>
+            <td class="num">{{ s.avg_w2 }}</td>
+            <td class="num">{{ s.median_time }}</td>
+            <td class="num">{% if s.file %}<a href="/admin?n={{ s.file }}">#{{ s.file }}</a>{% else %}—{% endif %}</td>
+            <td>
+              <div class="dist" role="img"
+                   aria-label="{% for b in s.dist %}{{ b.guesses }} guesses: {{ b.count }}{% if not loop.last %}, {% endif %}{% endfor %}">
+                {% for b in s.dist %}
+                <div class="dist-col" title="{{ b.count }} solved in {{ b.guesses }} guesses">
+                  <div class="dist-bar" style="height: {{ b.pct }}%"></div>
+                </div>
+                {% endfor %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="admin-note">
+      Percentages are of the day's players. "Poured" counts everyone who used
+      the pour, whatever the outcome. Avg Word 1 / Word 2 are guesses, over the
+      players who solved both. Median time runs from the first guess to the
+      winning one. "Guesses used" bars go from 2 (both words first time) to 11
+      (6 + 5), both words together. "Puzzle file" opens it on the review page.
+    </p>
+  </main>
+</body>
+</html>

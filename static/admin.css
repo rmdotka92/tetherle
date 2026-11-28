@@ -1,0 +1,129 @@
+/* Player stats (templates/admin_stats.html). Loaded after style.css and built on
+   its colours and type, so it follows the light/dark switch like every other
+   page. */
+
+.admin {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.admin h1 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1.15;
+  margin: 0 0 16px;
+}
+.admin h2 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 20px;
+  margin: 28px 0 8px;
+}
+
+.admin-note {
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.range { display: flex; gap: 8px; margin: 16px 0; flex-wrap: wrap; }
+.range a {
+  padding: 4px 12px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 14px;
+}
+.range a:hover { border-color: var(--soft); }
+.range a[aria-current="page"] {
+  background: var(--own);
+  border-color: var(--own);
+  color: var(--on-own);
+  font-weight: 700;
+}
+
+/* Players-per-day columns. Single series, so one hue; today's partial day is
+   outlined rather than filled so it isn't read as a drop. --link is the petrol
+   shade that stays visible on the page background in both themes. */
+.trend {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 120px;
+  border-bottom: 1px solid var(--line);
+}
+.trend-col { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.trend-col:hover .trend-bar { opacity: 0.75; }
+.trend-bar {
+  width: 100%;
+  min-height: 1px;
+  background: var(--link);
+  border-radius: 4px 4px 0 0;
+}
+.trend-bar.live { background: transparent; border: 2px dashed var(--link); border-bottom: 0; }
+.trend-axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--soft);
+  font-size: 12px;
+  margin: 4px 0 16px;
+}
+
+/* Tables. Fixed layout + <colgroup> widths keep every column the same width
+   on every row; numbers right-aligned in tabular figures so they line up. */
+.table-scroll { overflow-x: auto; }
+/* Clearly visible gridlines: every cell boxed, a heavier outer frame and a
+   heavier rule under the header, so it's obvious which cell is which. */
+.stats-table {
+  border-collapse: collapse;
+  font-size: 14px;
+  background: var(--surface);
+  border: 2px solid var(--soft);
+}
+.stats-table th, .stats-table td { border: 1px solid var(--dash); padding: 6px 8px; text-align: left; }
+.stats-table thead th { background: var(--tile); }
+.stats-table thead tr:last-child th,
+.stats-table thead tr.group th[rowspan] { border-bottom: 2px solid var(--soft); }
+.stats-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.stats-table thead th { font-size: 12.5px; line-height: 1.25; vertical-align: bottom; }
+.stats-table thead tr.group th { text-align: center; vertical-align: middle; }
+.stats-table thead tr.group th[rowspan] { vertical-align: bottom; }
+.stats-table thead tr.group th[rowspan].num { text-align: right; }
+.stats-table thead tr.group th[rowspan]:not(.num) { text-align: left; }
+
+.grid { width: 100%; table-layout: fixed; }
+.grid td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Below these widths the columns would be squeezed to "…", so the table
+   scrolls sideways inside .table-scroll instead (phones). */
+.days-table { min-width: 680px; }
+.puzzles-table { min-width: 1320px; }
+/* The date column stays put while scrolling, so each row keeps its label.
+   Sticky cells need an opaque background or the scrolled cells show through. */
+.grid thead tr.group > :first-child,
+.grid tbody tr > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+.grid tbody tr > :first-child { background: var(--surface); }
+.c-date { width: 110px; }
+.c-no { width: 44px; }
+.c-puzzle { width: 170px; }
+.c-num { width: auto; }
+.c-dist { width: 96px; }
+
+.summary { width: 100%; max-width: 480px; }
+.summary th { background: var(--tile); font-weight: 400; color: var(--soft); }
+.summary td { font-weight: 700; font-size: 16px; min-width: 80px; }
+
+.days-table tr.live td,
+.puzzles-table tr.live td { color: var(--soft); }
+
+/* Words-used sparkbars: five columns, shortest route → 4 or more words over. */
+.dist { display: flex; align-items: flex-end; gap: 2px; height: 22px; width: 60px; }
+.dist-col { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.dist-bar { width: 100%; min-height: 1px; background: var(--link); border-radius: 2px 2px 0 0; }

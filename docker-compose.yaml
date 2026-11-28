@@ -1,0 +1,174 @@
+services:
+  web:
+    build: .
+    container_name: loandle_app
+    restart: always
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Talk to the db container. Password comes from .env (DB_PASSWORD);
+      # defaults to "loandle" for local dev when .env is absent.
+      - DATABASE_URL=postgresql://loandle:${DB_PASSWORD:-loandle}@db:5432/loandle_db
+      # Daily-puzzle rollover offset (from .env).
+      - PUZZLE_UTC_OFFSET_HOURS=${PUZZLE_UTC_OFFSET_HOURS:-2}
+      # Any puzzle by number + a Next button (daily.py). false = daily only.
+      # Account login through login.dharamgames.com (sso.py). No secret ->
+      # login is disabled cleanly. Players come back to
+      # https://loandle.com/sso/callback (SITE_URL in sso.py).
+      - CLIENT_SECRET_LOANDLE=${CLIENT_SECRET_LOANDLE:-}
+      - LOGIN_URL=${LOGIN_URL:-https://login.dharamgames.com}
+      # The /contact form (contact.py). Unset key -> the page shows only the
+      # email address.
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - CONTACT_EMAIL=${CONTACT_EMAIL:-contact@dharamgames.com}
+      - CONTACT_FROM=${CONTACT_FROM:-Loandle contact form <contact-form@dharamgames.com>}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-}
+      # Unlocks /admin, the puzzle review (admin.py). Unset = /admin 404s.
+      - ADMIN_TOKEN=${ADMIN_TOKEN:-}
+      - SPECIAL_USER_EMAILS=${SPECIAL_USER_EMAILS:-}
+      # uvicorn tuning (see entrypoint.sh). Worker count and which upstream is
+      # trusted for X-Forwarded-* headers. Default 2 workers suits a 1-2 vCPU /
+      # 1 GB box (each worker loads every puzzle into RAM); raise
+      # WEB_CONCURRENCY in .env on a bigger machine.
+      - WEB_CONCURRENCY=${WEB_CONCURRENCY:-2}
+      # "*" is safe *because* the port below is loopback-bound: the only client
+      # that can reach uvicorn is Caddy on the host (which arrives as the Docker
+      # bridge gateway, not a fixed IP). Narrow this only if WEB_BIND=0.0.0.0.
+      - FORWARDED_ALLOW_IPS=${FORWARDED_ALLOW_IPS:-*}
+      - RATE_LIMIT_MODE=${RATE_LIMIT_MODE:-log}
+      # Error reports to Sentry (observability.py). Unset -> nothing is sent.
+      - SENTRY_DSN=${SENTRY_DSN:-}
+      - SENTRY_ENVIRONMENT=${SENTRY_ENVIRONMENT:-production}
+      # Database connection pool per worker (database.py). Defaults suit up to
+      # ~5 workers on one server against Postgres's 100-connection limit.
+      - DB_POOL_SIZE=${DB_POOL_SIZE:-10}
+      - DB_MAX_OVERFLOW=${DB_MAX_OVERFLOW:-5}
+      - DB_POOL_TIMEOUT=${DB_POOL_TIMEOUT:-10}
+      # How many copies of this app share the database (for the startup
+      # connection-budget check). 1 until there's a load balancer.
+      - APP_INSTANCES=${APP_INSTANCES:-1}
+      # Visitor analytics (Umami, see ANALYTICS in app.py). Unset -> off.
+      - ANALYTICS_WEBSITE_ID=${ANALYTICS_WEBSITE_ID:-}
+      - ANALYTICS_SCRIPT_SRC=${ANALYTICS_SCRIPT_SRC:-/_p/t.js}
+    ports:
+      # Loopback-bound: only the host (Caddy) can reach uvicorn, never the
+      # server's public IP. The host port matches the Caddyfile upstream
+      # (reverse_proxy 127.0.0.1:8000). Set WEB_BIND=0.0.0.0 in .env only to
+      # expose uvicorn directly with no Caddy.
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8000}:8000"
+    # A memory spike restarts just this container instead of letting the host
+    # OOM killer hit Postgres or sshd. ~1.2G suits a 2 GB box with 3 workers;
+    # drop to ~650m on a 1 GB / 2-worker box.
+    mem_limit: ${WEB_MEM_LIMIT:-1200m}
+    # Cap the json-file logs so a traffic spike can't fill the disk.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    # Marks the container "unhealthy" in `docker ps` when /healthz fails (app
+    # hung or Postgres unreachable). The slim image has no curl, so use Python.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    container_name: loandle_db
+    restart: always
+    environment:
+      POSTGRES_USER: loandle
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-loandle}
+      POSTGRES_DB: loandle_db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U loandle -d loandle_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    ports:
+      # Bound to localhost only: reachable for local DB tools / `docker compose
+      # exec`, never exposed on the server's public IP. 5433 avoids colliding
+      # with a local Postgres on 5432; DB_PORT overrides it.
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - loandle_pg_data:/var/lib/postgresql/data
+
+  # Nightly maintenance (jobs.py): deletes anonymous players' games older than
+  # RETENTION_DAYS at 04:00 UTC, after the backup — see retention.py. Same
+  # image as web; waits for web to be healthy, i.e. migrations applied.
+  # Deploy with `docker compose up -d --build web jobs` so both get new code.
+  jobs:
+    build: .
+    container_name: loandle_jobs
+    restart: always
+    command: ["python", "jobs.py"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - DATABASE_URL=postgresql://loandle:${DB_PASSWORD:-loandle}@db:5432/loandle_db
+      - PUZZLE_UTC_OFFSET_HOURS=${PUZZLE_UTC_OFFSET_HOURS:-2}
+      - SENTRY_DSN=${SENTRY_DSN:-}
+      - SENTRY_ENVIRONMENT=${SENTRY_ENVIRONMENT:-production}
+      - RETENTION_DAYS=${RETENTION_DAYS:-30}
+      - RETENTION_HOUR_UTC=${RETENTION_HOUR_UTC:-4}
+      - RETENTION_HEALTHCHECK_URL=${RETENTION_HEALTHCHECK_URL:-}
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    depends_on:
+      web:
+        condition: service_healthy
+
+  # Nightly encrypted database backup to Cloudflare R2 — see backup/backup.sh
+  # and docs/backup-restore.md. Before a deploy:
+  #   docker compose exec backup backup.sh manual
+  backup:
+    build: ./backup
+    container_name: loandle_backup
+    restart: always
+    environment:
+      - PGHOST=db
+      - PGUSER=loandle
+      - PGDATABASE=loandle_db
+      - PGPASSWORD=${DB_PASSWORD:-loandle}
+      - BACKUP_PASSPHRASE=${BACKUP_PASSPHRASE:-}
+      - BACKUP_HOUR_UTC=${BACKUP_HOUR_UTC:-3}
+      - BACKUP_DEST=${BACKUP_DEST:-r2:loandle-backups}
+      - HEALTHCHECK_URL=${HEALTHCHECK_URL:-}
+      # rclone reads its storage settings from RCLONE_CONFIG_<REMOTE>_* vars;
+      # the remote is called "r2" (see BACKUP_DEST).
+      - RCLONE_CONFIG_R2_TYPE=s3
+      - RCLONE_CONFIG_R2_PROVIDER=Cloudflare
+      - RCLONE_CONFIG_R2_ACCESS_KEY_ID=${R2_ACCESS_KEY_ID:-}
+      - RCLONE_CONFIG_R2_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY:-}
+      - RCLONE_CONFIG_R2_ENDPOINT=https://${R2_ACCOUNT_ID:-unset}.r2.cloudflarestorage.com
+      # The token is limited to one bucket, so it may not check/create buckets.
+      - RCLONE_S3_NO_CHECK_BUCKET=true
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  loandle_pg_data:

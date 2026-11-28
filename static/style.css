@@ -1,0 +1,507 @@
+/* Loandle: two Wordle boards side by side, and a once-per-game pour from
+   Word 1 into Word 2. The "Ocean" palette: deep teal water, a sunset-orange
+   accent for the pour, square tiles with plain outlines. Dark
+   by default (:root); data-theme="light" is the paper version, picked with
+   the toggle (_head.html stamps the saved choice before first paint).
+   Type: Fraunces for headings, Libre Franklin for text and the letters on
+   the tiles (the same faces as Halfle). All self-hosted (static/fonts/). */
+
+@font-face {
+  font-family: "Fraunces"; font-style: normal; font-weight: 600 800; font-display: swap;
+  src: url("/static/fonts/fraunces-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Libre Franklin"; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url("/static/fonts/librefranklin-latin.woff2") format("woff2");
+}
+
+:root {
+  --bg: #0B2027; --surface: #12313A; --ink: #EAF4F4; --soft: #8FB4B9;
+  --line: #2A535C; --line-soft: #1A3A42;
+  --own: #F2A65A; --own-faint: rgba(242, 166, 90, .45); --on-own: #2A1604; --own-text: #F5B475;
+  --link: #8FD3DE; --goal: #F2A65A; --on-goal: #2A1604; --goal-text: #F5B475;
+  --correct: #2FA37C; --on-correct: #FFFFFF; --present: #E5C24A; --on-present: #231C02;
+  --absent: #284850; --on-absent: #EAF4F4; --key: #1D404A; --key-out: #0F2A31;
+  --ok: #6EE2B9; --on-ok: #0B2027; --bad: #FF8A80;
+  --mark-a: #EAF4F4; --on-mark-a: #0B2027;
+  --rad: 2px;
+  --tile-edge: var(--line); /* empty tiles' outline */
+  --display: "Fraunces", Georgia, serif;
+  --body: "Libre Franklin", "Helvetica Neue", "Segoe UI", sans-serif;
+  --tile: "Libre Franklin", "Helvetica Neue", sans-serif;
+  color-scheme: dark;
+}
+/* The same sea by day: foam ground, deep-teal ink, a darker orange so white
+   text on it still reads. */
+:root[data-theme="light"] {
+  --bg: #EAF3F2; --surface: #F7FBFA; --ink: #0B2027; --soft: #46676D;
+  --line: #BCD4D5; --line-soft: #D6E6E6; --tile-edge: #8AAAAE;
+  --own: #B85A12; --own-faint: rgba(184, 90, 18, .4); --on-own: #FFFFFF; --own-text: #A04E0F;
+  --link: #1F6474; --goal: #B85A12; --on-goal: #FFFFFF; --goal-text: #A04E0F;
+  --correct: #25916E; --on-correct: #FFFFFF; --present: #D9B23A; --on-present: #231C02;
+  --absent: #7D979B; --on-absent: #FFFFFF; --key: #D3E5E5; --key-out: #9DB5B8;
+  --ok: #1E7A5A; --on-ok: #FFFFFF; --bad: #B91C1C;
+  --mark-a: #0B2027; --on-mark-a: #EAF4F4;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box }
+html { min-height: 100% }
+body {
+  margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+[hidden] { display: none !important }
+a { color: var(--link) }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
+
+button { font: inherit; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; min-height: 44px; padding: 0 14px }
+button:hover:not(:disabled) { border-color: var(--soft) }
+button:disabled { cursor: default; opacity: .55 }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--link); outline-offset: 2px }
+.primary { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+
+/* --- top bar (partials/top-bar.html): the line under it separates the
+   title from the puzzle, as in the Arcade mock-up --- */
+.masthead { width: 100%; max-width: 620px; margin: 0 auto 12px }
+/* Three columns so the wordmark sits in the middle: the account icon on the
+   left, How to play and the theme switch on the right. */
+.topbar {
+  padding-bottom: 10px; border-bottom: 1px solid var(--line);
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+}
+.topbar-left { display: flex }
+.topbar .wordmark { grid-column: 2 }
+.topbar .topbar-actions { grid-column: 3; justify-self: end }
+/* Puzzle number and date, as in the Newsprint mock-up. */
+.dateline {
+  display: flex; justify-content: space-between; gap: 12px; padding: 6px 0;
+  border-bottom: 3px double var(--line);
+  font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--soft);
+}
+.wordmark { display: inline-flex; align-items: baseline; text-decoration: none; font-family: var(--display); font-weight: 800; font-size: 32px; line-height: 1.1; letter-spacing: -.02em }
+
+/* On phones a little smaller, so it still fits centred between the icons. */
+@media (max-width: 400px) { .wordmark { font-size: 28px } }
+.wordmark .mark-a { color: var(--ink) }
+.wordmark .mark-b { color: var(--own-text) }
+.topbar-actions { display: flex; gap: 6px }
+.icon-btn {
+  width: 44px; height: 44px; min-height: 0; padding: 0; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 0; color: var(--soft); text-decoration: none;
+}
+.icon-btn:hover { color: var(--ink) }
+.icon-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+/* How to play and the theme switch: slightly larger than the other icons. */
+#help-open, #theme-toggle { width: 48px; height: 48px }
+#help-open svg, #theme-toggle svg { width: 27px; height: 27px }
+/* On phones the two right-hand buttons sit closer together, so they take
+   less room and stay clear of the wordmark. Still 48px tall to tap. */
+@media (max-width: 480px) {
+  .topbar-actions { gap: 0 }
+  #help-open, #theme-toggle { width: 36px }
+}
+/* Until a player has opened How to play once, its button is filled petrol so
+   the eye lands on it (static/help.js adds .nudge). */
+#help-open.nudge { color: var(--on-own) }
+#help-open.nudge svg { box-sizing: content-box; padding: 3px; border-radius: 50%; background: var(--own) }
+.account-toggle[data-state="in"] { color: var(--ok) }
+.account-icon-glyph { fill: currentColor !important; stroke: none !important }
+
+
+/* --- game page (index.html, game.js): two Wordle boards side by side, the
+   pour panel, the keyboard. Empty tiles have a faint outline, filled ones a
+   stronger one. --- */
+.wrap { width: 100%; max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px }
+.game { --t: clamp(22px, calc((100vw - 120px) / 10), 52px); --gap: 5px; --gutter: clamp(18px, 6vw, 44px) }
+
+/* Daily | Practice, and in practice the "New game" button. */
+.modes { width: 100%; display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
+.chip {
+  display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: transparent; color: var(--ink);
+  font-size: 14px; font-weight: 600; text-decoration: none;
+}
+.chip:hover { border-color: var(--soft) }
+.chip.on { background: var(--surface); border-color: var(--soft) }
+.modes .chip-new { margin-left: auto; min-height: 34px; border-color: var(--own); color: var(--ink) }
+.mode-note { width: 100%; margin: 0; font-size: 13px; color: var(--soft); text-align: center }
+
+.msg { min-height: 22px; margin: 0; font-size: 14px; font-weight: 700; text-align: center }
+.msg.ok { color: var(--ok) }
+.msg.bad { color: var(--bad) }
+
+#boards { position: relative; display: grid; grid-template-columns: auto auto; column-gap: var(--gutter); justify-content: center }
+.board { transition: opacity .25s }
+.board.idle { opacity: .45 }
+.board h2 {
+  margin: 0 0 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 6px;
+  font: 700 12px/1 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--soft);
+}
+.board h2 b { font: 600 12px/1 var(--body); font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--ink); opacity: .8; white-space: nowrap }
+.board h2 b.ready { color: var(--own-text); opacity: 1 }
+.rows { display: flex; flex-direction: column; gap: var(--gap) }
+.row { display: flex; gap: var(--gap); border-radius: calc(var(--rad) + 1px) }
+.row.pickable { cursor: pointer; outline: 2px solid var(--own-faint); outline-offset: 3px }
+.row.pickable:hover { outline-color: var(--own) }
+.row.picked { outline: 2px solid var(--own); outline-offset: 3px; background: color-mix(in srgb, var(--own) 12%, transparent) }
+.row.nopick { opacity: .35 }
+.row.poured { outline: 2px solid var(--own-faint); outline-offset: 3px }
+
+.tile {
+  width: var(--t); height: var(--t); display: grid; place-items: center;
+  border: 2px solid var(--tile-edge); border-radius: var(--rad); background: transparent;
+  font: 700 calc(var(--t) * .56)/1 var(--tile); text-transform: uppercase; color: var(--ink); user-select: none;
+}
+.tile.filled { border-style: solid; border-color: var(--soft) }
+.tile.locked { border: 2px solid transparent; background: var(--correct); color: var(--on-correct); box-shadow: inset 0 0 0 2px var(--own) }
+.tile.pending { background: transparent; border: 2px solid var(--tile-edge); color: transparent; box-shadow: none }
+.tile.correct, .tile.present, .tile.absent { border: 2px solid transparent }
+.tile.correct { --final: var(--correct); background: var(--correct); color: var(--on-correct) }
+.tile.present { --final: var(--present); background: var(--present); color: var(--on-present) }
+.tile.absent { --final: var(--absent); background: var(--absent); color: var(--on-absent) }
+.tile.carried { box-shadow: inset 0 0 0 2px var(--own) }
+.tile.will-pour { outline: 2px solid var(--own); outline-offset: -2px }
+.tile.stay { opacity: .4 }
+.tile.emptied { color: transparent !important; background: transparent !important; border: 2px solid var(--own-faint) !important; box-shadow: none !important }
+.tile.keeps { box-shadow: 0 0 0 3px var(--ink) }
+
+/* The pour animation (game.js runPour): the boards turn on their side over
+   a dark scrim, and the letters fall from one into the other. */
+#flyers { position: absolute; inset: 0; pointer-events: none; z-index: 4 }
+.flyer {
+  position: absolute; left: 0; top: 0; display: grid; place-items: center;
+  border: 2px solid var(--soft); border-radius: var(--rad); background: var(--surface);
+  font: 700 16px/1 var(--tile); text-transform: uppercase; color: var(--ink);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .4); will-change: transform;
+}
+.flyer.present { background: var(--present); color: var(--on-present); border-color: transparent }
+.flyer.absent { background: var(--absent); color: var(--on-absent); border-color: transparent }
+.flyer.land { background: var(--correct); color: var(--on-correct); border-color: transparent }
+.flyer.dead { background: var(--absent); border-color: var(--absent); color: var(--soft); box-shadow: none }
+#board0 { position: relative; z-index: 2 }
+#board1 { position: relative; z-index: 1 }
+body.pouring #boards { z-index: 10 }
+#scrim { position: fixed; inset: 0; background: rgba(4, 16, 20, .88); z-index: 9; opacity: 0; transition: opacity .5s }
+#scrim.on { opacity: 1 }
+#pour-caption {
+  position: fixed; left: 50%; top: 12px; transform: translateX(-50%); z-index: 11;
+  width: max-content; max-width: calc(100% - 24px); text-align: center;
+  background: var(--surface); color: var(--ink); border: 2px solid var(--own); border-radius: 12px; padding: 8px 14px;
+  font-size: 14px; font-weight: 600;
+}
+
+/* The pour panel: status, the three steps, the buttons. */
+.pour {
+  width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 12px 14px; background: var(--surface); border: 2px solid var(--line); border-radius: 14px; transition: opacity .25s;
+}
+.pour.dim { opacity: .6 }
+.pour-head { display: flex; align-items: center; gap: 8px; width: 100%; flex-wrap: wrap }
+.pour-title { font: 800 20px/1 var(--display) }
+.pour-status { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1.5px solid var(--line); color: var(--soft) }
+.pour-status.ready { border-color: var(--ok); color: var(--ok) }
+.pour-head .link-btn { margin-left: auto; min-height: 32px; padding: 0 2px; font-size: 13px; font-weight: 600; text-decoration: underline; color: var(--soft) }
+.link-btn { border: 0; background: transparent; color: var(--link); font-weight: 700; padding: 0 12px }
+.pour-steps { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; width: 100% }
+.pour-steps li {
+  min-width: 0; flex: 1; display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.2; color: var(--soft);
+  padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 10px;
+}
+.pour-steps li b { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--absent); color: var(--on-absent); font: 700 12px var(--body) }
+.pour-steps li.on { border-style: solid; border-color: var(--own); color: var(--ink) }
+.pour-steps li.on b { background: var(--own); color: var(--on-own) }
+.pour-steps li.done { opacity: .55 }
+.pour-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center }
+.pour-hint { margin: 0; max-width: 40ch; text-align: center; font-size: 13px; color: var(--soft) }
+.btn-fun {
+  border: 0; color: #04243a; font-weight: 700; padding: 0 18px;
+  background: linear-gradient(135deg, #5fe3ff, #7af0b4 55%, #ffe27a); box-shadow: 0 4px 0 #1f7f9a; transition: transform .1s;
+}
+.btn-fun:active { transform: translateY(3px); box-shadow: 0 1px 0 #1f7f9a }
+.btn-fun:disabled { background: var(--bg); color: var(--soft); box-shadow: none; border: 2px solid var(--line); opacity: 1 }
+.btn-fun.big { font-size: 17px; min-height: 48px; padding: 0 22px }
+.btn-quiet { background: transparent; border-color: var(--line) }
+
+/* On-screen keyboard. */
+.kb { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 500px; user-select: none; touch-action: manipulation }
+.krow { display: flex; gap: 5px; justify-content: center }
+.key {
+  flex: 1 1 0; min-width: 0; height: 52px; min-height: 0; padding: 0; border: 0; border-radius: var(--rad);
+  background: var(--key); color: var(--ink); font: 700 14px var(--body); text-transform: uppercase;
+}
+.key.wide { flex: 1.55; font-size: 12px }
+.key.correct { background: var(--correct); color: var(--on-correct) }
+.key.present { background: var(--present); color: var(--on-present) }
+.key.absent { background: var(--key-out); color: var(--soft) }
+
+/* The result card under the boards, after the game. */
+.end { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px }
+.end h2 { font-family: var(--display); font-size: 24px; margin: 0; text-wrap: balance; text-align: center }
+.end .end-line { margin: 0; color: var(--soft); font-size: 14px; text-align: center }
+.end textarea, .answer-body textarea { width: 100%; font: 500 14px/1.35 ui-monospace, Menlo, Consolas, monospace; background: var(--bg); color: var(--ink); border: 1.5px solid var(--line); border-radius: 8px; padding: 8px; resize: none }
+.end .lbl, .answer-body .lbl { margin: 6px 0 0; font-size: 13px; color: var(--soft); text-transform: uppercase; letter-spacing: .06em }
+.answer-words { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap }
+.answer-words div { display: flex; flex-direction: column; align-items: center; gap: 4px }
+.answer-words span { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--soft) }
+.answer-words b { display: flex; gap: 3px }
+.answer-words i { width: 30px; height: 30px; display: grid; place-items: center; border-radius: var(--rad); font: 700 17px/1 var(--tile); font-style: normal; text-transform: uppercase; background: var(--correct); color: var(--on-correct) }
+.stats { display: flex; justify-content: center; text-align: center; gap: 18px; flex-wrap: wrap; font-variant-numeric: tabular-nums; border-top: 1px solid var(--line-soft); padding-top: 10px }
+.stats b { display: block; font-family: var(--display); font-size: 22px; line-height: 1.1 }
+.stats span { font-size: 13px; color: var(--soft) }
+.stats-login { margin: 0; color: var(--soft); font-size: 15px }
+.stats-compare { margin: 0; font-size: 15px }
+.stats-compare b { font-family: var(--display); font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums }
+/* The wait for tomorrow's puzzle: its own row at the foot of the card. */
+.countdown {
+  margin: 4px 0 0; padding-top: 12px; border-top: 1px solid var(--line-soft);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.countdown-label { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--soft) }
+.countdown-clock { font-family: var(--body); font-weight: 700; font-size: 30px; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tile.pop { animation: pop .4s }
+  @keyframes pop { 40% { transform: scale(1.28) } }
+  .tile.flip { animation: flip .55s both; animation-delay: calc(var(--i) * .12s) }
+  @keyframes flip {
+    0% { transform: rotateX(0); background: transparent }
+    49% { transform: rotateX(90deg); background: transparent }
+    50% { transform: rotateX(90deg); background: var(--final) }
+    100% { transform: rotateX(0); background: var(--final) }
+  }
+  .row.shake { animation: shake .4s }
+  @keyframes shake { 20%, 60% { transform: translateX(-5px) } 40%, 80% { transform: translateX(5px) } }
+  .btn-fun.ready { animation: bob 1.3s ease-in-out infinite }
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(0) } 25% { transform: translateY(-4px) rotate(-2deg) } 75% { transform: translateY(-4px) rotate(2deg) } }
+  .tile.keeps { animation: keep 1s ease-in-out infinite }
+  @keyframes keep { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 25%, transparent) } }
+}
+
+/* The small example boards in How to play and the pour explainer. */
+.demo { display: flex; gap: 5px; justify-content: center; margin: 4px 0 6px }
+.demo .tile { width: 34px; height: 34px; font-size: 19px }
+.demo-arrow { text-align: center; font-size: 20px; color: var(--own-text); line-height: 1 }
+.cap { margin: 6px 0 2px; font-size: 15px }
+.cap b { color: var(--own-text) }
+
+
+
+/* --- How to play dialog (partials/help.html) --- */
+.help {
+  width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 48px); max-height: calc(100dvh - 32px); overflow: auto; overflow-x: hidden; box-sizing: border-box;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px 20px;
+}
+.help::backdrop { background: rgba(0, 0, 0, .6) }
+
+/* A petrol header band; the steps numbered in sand badges. */
+.help-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin: -16px -20px 16px; padding: 10px 12px 10px 20px; background: var(--own); color: var(--on-own);
+}
+.help-head .icon-btn { color: var(--on-own); opacity: .8 }
+.help-head .icon-btn:hover { color: var(--on-own); opacity: 1 }
+.help h2 { font-family: var(--display); font-weight: 800; font-size: 22px; margin: 0 }
+/* One headed chunk per page (How to play, Example, Good to
+   know). The strip scrolls sideways and snaps, so a swipe moves one whole page;
+   it is as tall as its tallest page, so the nav below never jumps. */
+/* How to play is a column: header on top, the Back · dots · Next row pinned
+   to the bottom, and the pages in between. If a page is ever taller than the
+   screen allows, that page scrolls on its own; the nav never moves. */
+#help[open] { display: flex; flex-direction: column; overflow: hidden }
+#help .help-head, #help .help-nav { flex: none }
+.help-pages {
+  flex: 1 1 auto; min-height: 0;
+  display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain; scrollbar-width: none; outline: none;
+}
+.help-pages::-webkit-scrollbar { display: none }
+.help-page { flex: 0 0 100%; min-width: 0; box-sizing: border-box; scroll-snap-align: start; padding: 2px 2px 4px; overflow-wrap: anywhere; overflow-y: auto }
+.help-page h3 { margin: 0 0 12px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--soft) }
+.help-page p { margin: 0 }
+@media (prefers-reduced-motion: no-preference) { .help-pages { scroll-behavior: smooth } }
+/* Back · dots · Next: Back on the left, dots dead centre, Next always on the
+   right (equal side columns keep the dots centred whatever the button
+   labels). Back is hidden but keeps its space on the first page; Next becomes
+   "Let's play" on the last. */
+.help-nav { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; margin-top: 16px }
+.help-back { justify-self: start; background: none; border-color: transparent; color: var(--soft); font-weight: 600 }
+.help-back.is-off { visibility: hidden }
+/* Each item pinned to its own column, so nothing shifts whatever is hidden. */
+.help-back { grid-column: 1 } .help-dots { grid-column: 2 } .help-next { grid-column: 3 }
+.help-next { justify-self: end; min-width: 108px; background: var(--own); color: var(--on-own); border-color: var(--own); font-weight: 700 }
+.help-dots { display: flex; gap: 2px }
+.help-dots button {
+  width: 22px; height: 22px; min-height: 0; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.help-dots button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--line); transition: width .2s, background .2s }
+.help-dots button[aria-current="true"]::before { width: 18px; border-radius: 4px; background: var(--own) }
+/* Steps numbered in sand badges, each led by a bold label. */
+/* Body text of the pages: 18px, easing down to 16px on the narrowest phones. */
+.help-steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: 14px; font-size: clamp(16px, 4.6vw, 18px) }
+.help-steps > li { counter-increment: step; position: relative; padding-left: 38px; line-height: 1.45 }
+.help-steps > li::before {
+  content: counter(step); position: absolute; left: 0; top: 0;
+  width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--goal); color: var(--on-goal); font-size: 14px; font-weight: 700;
+}
+.help-steps b { color: var(--ink) }
+.help-steps i { font-style: normal; font-weight: 700; color: var(--link) }
+.help-bullets { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 12px; font-size: clamp(16px, 4.6vw, 18px); line-height: 1.45 }
+
+@media (prefers-reduced-motion: no-preference) {
+  #help-open.nudge svg { animation: nudge 1.8s ease-out infinite }
+  @keyframes nudge {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--own) 55%, transparent) }
+    70%, 100% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--own) 0%, transparent) }
+  }
+}
+
+/* The in-page confirm (a new practice pair over an unfinished one): a small How to play-style card. */
+.confirm { width: min(380px, calc(100vw - 32px)) }
+.confirm-text { margin: 0 0 18px; line-height: 1.45 }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 8px }
+.confirm-actions button { min-width: 96px; font-weight: 700 }
+.confirm-ok { background: var(--own); color: var(--on-own); border-color: var(--own) }
+
+/* --- legal, about, contact and login pages (templates/_legal.html) --- */
+.legal { width: 100%; max-width: 680px; margin: 0 auto; overflow-wrap: anywhere }
+.legal h1 { font-family: var(--display); font-weight: 800; font-size: 30px; line-height: 1.15; margin: 0 0 16px; text-wrap: balance }
+.legal h2 { font-family: var(--display); font-weight: 800; font-size: 20px; margin: 28px 0 8px }
+.legal h3 { font-size: 17px; margin: 20px 0 6px }
+.legal p, .legal li { max-width: 68ch }
+.legal-updated, .legal-translation-note { color: var(--soft); font-size: 14px }
+.legal-back { display: block; width: 100%; max-width: 680px; margin: 28px auto 0 }
+.m-elements { padding-left: 20px }
+.about-signoff { font-weight: 700 }
+.pixel-heart { width: 1em; height: .86em; vertical-align: -.08em; fill: var(--bad) }
+.login-section { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 0 0 16px }
+.login-section h2 { margin-top: 0 }
+.login-section-hint { color: var(--soft); margin-top: 0 }
+.auth-form { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 }
+.auth-form input { flex: 1 1 220px; min-height: 46px; font: inherit; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 0 12px }
+.auth-form button { background: var(--own); color: var(--on-own); border-color: var(--own); font-weight: 700 }
+.auth-success { color: var(--ok); font-weight: 700 }
+.toast { margin: 8px 0; color: var(--bad); font-weight: 700 }
+.toast:not(.visible) { display: none }
+/* Logged in: the page fills the screen so the data section can sit at its
+   foot, just above the footer, however short the page is. */
+.legal:has(> .account-data) { flex: 1 0 auto; display: flex; flex-direction: column }
+.legal:has(> .account-data) ~ .footer-spacer { flex-grow: 0 }
+.login-section + .legal-back { margin-top: 0 }
+.login-back { text-decoration: none }
+.account-data { margin-top: auto; padding-top: 24px }
+.account-data summary { cursor: pointer; color: var(--soft) }
+.danger-btn { background: var(--bad) !important; border-color: var(--bad) !important; color: #FFFFFF !important }
+.contact-form { display: flex; flex-direction: column; gap: 6px; max-width: 520px }
+.contact-form label { font-weight: 700; margin-top: 8px }
+.contact-form input, .contact-form textarea { font: inherit; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px }
+.contact-form button { align-self: flex-start; margin-top: 12px; background: var(--own); color: var(--on-own); border-color: var(--own); font-weight: 700 }
+.contact-optional, .contact-note { color: var(--soft); font-weight: 400; font-size: 14px }
+.contact-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden }
+
+/* --- footer (partials/footer.html) --- */
+.footer-spacer { flex: 1 0 40px }
+.site-footer { width: 100%; max-width: 680px; margin: 0 auto; border-top: 1px solid var(--line); padding-top: 14px; font-size: 14px; color: var(--soft); text-align: center }
+.site-footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px }
+.site-footer a { color: var(--soft) }
+.footer-signoff, .footer-legal { margin: 8px 0 0 }
+.footer-signoff a { text-decoration: none }
+
+/* --- admin: puzzle review (partials/admin-bar.html, admin.py) --- */
+.admin-bar {
+  width: 100%; max-width: 620px; margin: 0 auto 18px; padding: 14px 16px;
+  background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--goal); border-radius: 14px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+
+.admin-bar-done { margin: 16px 0 }
+.admin-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap }
+.admin-head h2 { margin: 0; font-family: var(--display); font-weight: 800; font-size: 20px }
+/* Player stats (left) and Log out (right): a line above the review box, at
+   opposite ends so one isn't tapped for the other. */
+.admin-nav {
+  width: 100%; max-width: 620px; margin: 0 auto 8px; display: flex; justify-content: space-between;
+  font-size: 14px; font-weight: 600; color: var(--soft);
+}
+
+.admin-nav a { color: var(--link) }
+.admin-meta, .admin-msg, .admin-counts { margin: 0; font-size: 14px; color: var(--soft) }
+.admin-msg:empty { display: none }
+.admin-meta .v-up { color: var(--ok) }
+.admin-meta .v-down { color: var(--bad) }
+.admin-votes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.admin-votes button { font-weight: 700 }
+.admin-votes .vote-up { background: var(--own); border-color: var(--own); color: var(--on-own) }
+.admin-votes .vote-down:hover:not(:disabled) { border-color: var(--bad); color: var(--bad) }
+.admin-bar details summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--link) }
+.admin-bar details ul, .admin-bar details ol { margin: 8px 0 0; padding-left: 20px; font-size: 14px; display: flex; flex-direction: column; gap: 4px }
+.admin-bar details p { margin: 8px 0 0; font-size: 14px; color: var(--soft) }
+.admin-summary { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line-soft); padding-top: 10px }
+.admin-days { margin: 0; padding: 0; list-style: none; font-size: 14px; display: flex; flex-direction: column; gap: 2px }
+.admin-queue li > span:first-child { margin-right: 8px }
+.admin-queue-day { display: inline-block; min-width: 11em; font-size: 13px; font-weight: 700; color: var(--soft) }
+.admin-queue-actions [data-move] { padding: 0 8px }
+.admin-queue li:first-child [data-move="-1"], .admin-queue li:last-child [data-move="1"] { visibility: hidden }
+.admin-queue-actions { display: inline-flex; align-items: center; gap: 4px; font-size: 13px }
+.admin-queue-actions .link-btn { min-height: 32px; font-size: 13px }
+.word-list { list-style: none; padding: 0 !important; flex-direction: row !important; flex-wrap: wrap; gap: 6px !important }
+.word-chip { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border: 1.5px solid var(--line); border-radius: 999px; cursor: pointer; background: var(--surface) }
+.word-chip input { position: absolute; opacity: 0; width: 1px; height: 1px }
+.word-chip span::before { content: "✗"; display: inline-block; width: 1.2em; font-weight: 800; color: var(--bad) }
+.word-chip input:checked + span::before { content: "✓"; color: var(--ok) }
+.word-chip:has(input:focus-visible) { outline: 2px solid var(--link); outline-offset: 2px }
+.word-chip i { font-style: normal; color: var(--soft) }
+.word-chip:has(input:checked) { border-color: var(--ok) }
+.word-chip:has(input:disabled) { cursor: default; opacity: .7 }
+.word-chip.corrected { border-style: dashed }
+.word-chip.unsaved { background: var(--line-soft) }
+.word-save { display: flex; align-items: center; gap: 10px; margin-top: 10px }
+.word-save button { font-weight: 700 }
+.admin-login { display: flex; flex-direction: column; gap: 8px; max-width: 320px }
+.admin-login input { font: inherit; padding: 10px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink) }
+.admin-error { color: var(--bad); font-weight: 700 }
+
+/* --- the result pop-up after the game (index.html #result,
+   game.js openResult); the frame and header band come from .help --- */
+.answer-body { display: flex; flex-direction: column; gap: 12px }
+.answer-line { margin: 0; color: var(--soft) }
+
+/* Win celebration particles (game.js triggerFireworks), as in City Wordle.
+   Plain transform/opacity animation, no canvas/animation library. */
+.firework-particle {
+  position: fixed; width: 6px; height: 6px; border-radius: 50%;
+  pointer-events: none; z-index: 110;
+  animation: firework-burst 1400ms ease-out forwards;
+}
+@keyframes firework-burst {
+  from { transform: translate(0, 0) scale(1); opacity: 1 }
+  to { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0 }
+}
+
+/* --- dharamgames links: the small gorilla under the copyright line
+   (partials/dharamgames-mark.html) and the after-game "More daily puzzles"
+   line. Kept small and quiet on purpose. The gorilla has no background; its
+   fur is dark in light mode and lighter in dark mode (the --dg-* colours). --- */
+.footer-mark { margin: 8px 0 0; line-height: 0 }
+.site-footer a.dg-mark { display: inline-block; padding: 4px 8px; opacity: .85; text-decoration: none }
+.site-footer a.dg-mark:hover, .site-footer a.dg-mark:focus-visible { opacity: 1 }
+.dg-mark svg { width: 46px; height: 26px; display: block }
+.dg-fur{fill:var(--dg-fur)} .dg-fur2{fill:var(--dg-fur2)} .dg-dark{fill:var(--dg-dark)} .dg-skin{fill:var(--dg-skin)} .dg-brow{fill:var(--dg-brow)} .dg-silver{fill:var(--dg-silver)} .dg-chest{fill:var(--dg-chest)} .dg-belly{fill:var(--dg-belly)} .dg-nose{fill:var(--dg-nose)}
+.dg-mark{--dg-fur:#5B5164;--dg-fur2:#675C71;--dg-dark:#463D4F;--dg-skin:#3B3242;--dg-brow:#2A2330;--dg-silver:#D8D0DD;--dg-chest:#40374A;--dg-belly:#72667C;--dg-nose:#4C4254}
+:root[data-theme="light"] .dg-mark{--dg-fur:#34303A;--dg-fur2:#3B3641;--dg-dark:#232027;--dg-skin:#24212A;--dg-brow:#141216;--dg-silver:#B9B3BD;--dg-chest:#1C1A20;--dg-belly:#3A3540;--dg-nose:#2E2A33}
+.dg-more { margin: 12px 0 0; font-size: 14px; color: var(--soft); text-align: center }
+.dg-more a { color: inherit }
+
+/* Colour words in How to play. */
+.help-steps i.c-correct { color: var(--correct) }
+.help-steps i.c-present { color: var(--present) }
+.help-page .demo { margin: 10px 0 }
+:root[data-theme="light"] .help-steps i.c-present { color: #7E6312 }
+
+/* Answers in the admin summary stay blurred until hovered, so reviewing
+   tomorrow's queue doesn't spoil playing it. */
+.admin-spoiler { filter: blur(5px); transition: filter .15s }
+.admin-spoiler:hover, .admin-spoiler:focus { filter: none }

@@ -1,0 +1,11 @@
+g_env/
+.venv/
+__pycache__/
+*.pyc
+.idea/
+.env
+fallback.db
+
+# Account mapping files for the central-login switch (docs/central-login-switch.md)
+import/
+.pytest_cache/

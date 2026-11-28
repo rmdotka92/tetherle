@@ -1,0 +1,16 @@
+.git
+.idea
+.venv
+g_env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+fallback.db
+
+# Build-time only — the app reads data/ (word lists, puzzles.json), never the builder.
+tools/
+tests/
+docs/
+import/
