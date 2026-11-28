@@ -2,10 +2,11 @@
 
 A game is two five-letter words played one after the other, Wordle-style:
 Word 1 in up to six guesses, then Word 2 in up to five. Once per game, from
-Word 2's third row on, the player may *pour* (loan) one of their Word 1 rows
-into Word 2: that row's non-green letters fall down; the ones that are in
-Word 2 lock in green at their place in the next row, the rest are shown as
-not in Word 2. The green ones stay behind (they belong to Word 1).
+Word 2's third row on, the player may *tether* (loan) one of their Word 1 rows
+to Word 2 (called "pour" in the code, the API and the stored state): that
+row's non-green letters ride across; the ones that are in Word 2 lock in
+green at their place in the next row, the rest are shown as not in Word 2.
+The green ones stay behind (they belong to Word 1).
 
 The state of a game is a plain dict (stored as JSON by daily.py):
 

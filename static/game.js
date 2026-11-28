@@ -4,9 +4,12 @@
    game is over; the colours, the pour's locked letters and what fell away
    all come from the server.
 
-   The board drawing and the pour animation are ported from the Cascadle
-   prototype: the boards turn on their side over a dark scrim and the poured
-   letters fall from the Word 1 row into the Word 2 column. */
+   The tether (internally still "pour": the API, the state and the element
+   ids) is animated by runPour: a cable runs from Word 2's current row to the
+   chosen Word 1 row across the gap between the boards; the row's non-green
+   tiles are the gondolas, sliding off the end of their row, riding the cable
+   and sliding along Word 2's row into place. Green tiles stay put; tiles Word
+   2 lacks come unhooked at the far end and drop away. */
 (function () {
   "use strict";
 
@@ -79,6 +82,7 @@
       for (let r = 0; r < state.max_rows[g]; r++) {
         let cls = "row";
         if (g === 0 && p && p.from === r) cls += " poured";
+        if (anim && p && ((g === 0 && p.from === r) || (g === 1 && p.to === r))) cls += " tether-end";
         if (g === 0 && (ui === "pick" || ui === "confirm") && r < gs.length) {
           cls += state.pour_cols[r].length ? " pickable" : " nopick";
           if (ui === "confirm" && pick === r) cls += " picked";
@@ -115,7 +119,7 @@
       else if (solvedBoard(g)) meta.textContent = "solved in " + gs.length;
       else meta.textContent = gs.length + " / " + state.max_rows[g];
       const ready = g === 1 && !anim && state.can_pour;
-      if (ready) { meta.textContent += " 💧"; meta.title = "The pour is ready"; } else meta.removeAttribute("title");
+      if (ready) { meta.textContent += " 🚡"; meta.title = "The tether is ready"; } else meta.removeAttribute("title");
       meta.classList.toggle("ready", ready);
     }
     reveal = null;
@@ -147,29 +151,29 @@
     tb.classList.toggle("big", ready);
     if (anim) {
       tb.hidden = ok.hidden = cb.hidden = true;
-      hint.textContent = "Pouring…";
+      hint.textContent = "Tethering…";
       return;
     }
     tb.hidden = ui !== "play";
     ok.hidden = ui !== "confirm";
     cb.hidden = ui === "play";
     tb.disabled = !ready || busy;
-    tb.textContent = state.pour ? "Poured" : ready ? "💧 Pour a row!" : "Pour locked";
+    tb.textContent = state.pour ? "Tether used" : ready ? "🚡 Tether a row!" : "Tether locked";
     if (ui === "pick") {
-      hint.textContent = "Tap a Word 1 row. The outlined letters pour.";
+      hint.textContent = "Tap a Word 1 row. The outlined letters ride the tether.";
     } else if (ui === "confirm") {
       const w = state.guesses[0][pick];
       const letters = [...new Set(state.pour_cols[pick].map((i) => w[i].toUpperCase()))];
-      hint.textContent = "Pour " + letters.join(", ") + " into Word 2?";
-      ok.textContent = "💧 Pour row " + (pick + 1) + "!";
+      hint.textContent = "Send " + letters.join(", ") + " across to Word 2?";
+      ok.textContent = "🚡 Tether row " + (pick + 1) + "!";
     } else if (state.pour && lockedCols().length) {
       hint.textContent = (note ? note + " " : "") + "Fill in the rest.";
     } else if (state.pour) {
-      hint.textContent = note || "Pour used.";
+      hint.textContent = note || "Tether used.";
     } else if (state.active === 1) {
-      hint.textContent = ready ? "Tap Pour, then pick a Word 1 row." : "Play " + state.pour_after + " rows of Word 2 first.";
+      hint.textContent = ready ? "Tap Tether, then pick a Word 1 row." : "Play " + state.pour_after + " rows of Word 2 first.";
     } else {
-      hint.textContent = "Any Word 1 row can be poured later.";
+      hint.textContent = "Any Word 1 row can be tethered later.";
     }
   }
 
@@ -233,10 +237,10 @@
     over: "This game is over",
     length: "Fill all five letters",
     not_word: "Not in the word list",
-    locked: "Keep the poured letters where they are",
-    not_ready: "The pour isn't ready yet",
+    locked: "Keep the tethered letters where they are",
+    not_ready: "The tether isn't ready yet",
     bad_row: "Pick one of your Word 1 rows",
-    all_green: "Every letter in that row is green, so nothing would pour",
+    all_green: "Every letter in that row is green, so nothing would ride the tether",
   };
 
   // --- typing -------------------------------------------------------------- //
@@ -282,7 +286,7 @@
             });
           }
         } else if (board === 0 && state.active === 1) {
-          msg("Word 1 solved! One pour unlocked.", "ok", 3500);
+          msg("Word 1 solved! One tether unlocked.", "ok", 3500);
           setTimeout(maybePourIntro, 1100);
         } else {
           msg("");
@@ -335,7 +339,7 @@
         pick = -1;
         state = next;
         if (!result.ok) {
-          msg(REASONS[result.reason] || "That didn't pour", "bad", 2600);
+          msg(REASONS[result.reason] || "That didn't work", "bad", 2600);
           draw();
           return;
         }
@@ -353,7 +357,7 @@
       .catch((err) => { ui = "play"; pick = -1; msg(err.message, "bad"); draw(); });
   }
 
-  // Which Word 2 column each poured letter lands in, as the server worked it
+  // Which Word 2 column each tethered letter lands in, as the server worked it
   // out: the leftmost free locked column holding that letter; -1 falls away.
   function assignment() {
     const p = state.pour, w = state.guesses[0][p.from], res = state.results[0][p.from];
@@ -368,14 +372,7 @@
   }
 
   function cleanupPour() {
-    ["board0", "board1"].forEach((id) => {
-      const e = $(id);
-      e.style.transition = "";
-      e.style.transform = "";
-      e.style.transformOrigin = "";
-    });
     document.body.classList.remove("pouring");
-    document.documentElement.style.overflow = "";
     $("scrim").classList.remove("on");
     $("scrim").hidden = true;
     $("pour-caption").hidden = true;
@@ -389,136 +386,204 @@
     draw();
   }
 
-  function runPour() {
-    const token = ++animToken, p = state.pour, g0 = $("board0"), g1 = $("board1"), scrim = $("scrim");
-    const assign = assignment();
-    const GAP = 16;
-    // Natural (unrotated) geometry, in viewport coordinates.
-    const r0 = g0.getBoundingClientRect(), r1 = g1.getBoundingClientRect();
-    const c0 = [r0.left + r0.width / 2, r0.top + r0.height / 2], c1 = [r1.left + r1.width / 2, r1.top + r1.height / 2];
-    const w0 = g0.offsetWidth, h0 = g0.offsetHeight, w1 = g1.offsetWidth, h1 = g1.offsetHeight;
-    const rowMid = (g, r) => {
-      const q = document.querySelector(`#rows${g} .row[data-r="${r}"]`).getBoundingClientRect();
-      return q.top + q.height / 2;
+  // The cable, as a polyline the cabins ride along (coordinates inside
+  // #boards): level just above the Word 1 row, a sagging span across the gap
+  // between the boards, level again above the Word 2 row. `at(d)` is the
+  // point d pixels along it, `dist(x)` how far along x is.
+  function cablePath(x0, xA, yA, xB, yB, x1, sag) {
+    const pts = [[x0, yA]];
+    for (let x = x0 + 2; x < xA; x += 2) pts.push([x, yA]);
+    const span = Math.max(1, xB - xA);
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
+      pts.push([xA + span * t, yA + (yB - yA) * t + sag * 4 * t * (1 - t)]);
+    }
+    for (let x = xB + 2; x <= x1; x += 2) pts.push([x, yB]);
+    const len = [0];
+    for (let i = 1; i < pts.length; i++) {
+      len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    }
+    const at = (d) => {
+      d = Math.max(0, Math.min(len[len.length - 1], d));
+      let i = 1;
+      while (i < len.length - 1 && len[i] < d) i++;
+      const f = (d - len[i - 1]) / Math.max(1e-6, len[i] - len[i - 1]);
+      return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f];
     };
-    const oyD = rowMid(0, p.from) - c0[1], oyA = rowMid(1, p.to) - c1[1];
-    const vw = window.innerWidth || 360, vh = window.innerHeight || 640;
-    const spanL = Math.min(oyD - h0 / 2, oyA - h1 / 2), spanR = Math.max(oyD + h0 / 2, oyA + h1 / 2);
-    const k = Math.max(0.3, Math.min(1, (vw - 24) / (spanR - spanL), (vh - 120 - GAP) / (w0 + w1)));
-    const X = vw / 2 - k * (spanL + spanR) / 2;
-    const top = (vh + 64) / 2 - ((w0 + w1) * k + GAP) / 2;
-    const cy0 = top + w0 * k / 2, cy1 = top + w0 * k + GAP + w1 * k / 2;
-    const T = (cx, cy, c) => `translate(${cx - c[0]}px,${cy - c[1]}px) rotate(90deg) scale(${k})`;
-    [g0, g1].forEach((g) => (g.style.transformOrigin = "50% 50%"));
-    document.documentElement.style.overflow = "hidden";
+    const dist = (x) => {
+      let i = 1;
+      while (i < pts.length - 1 && pts[i][0] < x) i++;
+      const f = (x - pts[i - 1][0]) / Math.max(1e-6, pts[i][0] - pts[i - 1][0]);
+      return len[i - 1] + (len[i] - len[i - 1]) * Math.max(0, Math.min(1, f));
+    };
+    return { pts, total: len[len.length - 1], at, dist };
+  }
+
+  function runPour() {
+    const token = ++animToken, p = state.pour, scrim = $("scrim"), fly = $("flyers");
+    const assign = assignment();
+    const b = $("boards").getBoundingClientRect();
+    const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left - b.left, t: r.top - b.top, r: r.right - b.left, w: r.width, h: r.height }; };
+    const rowEl = (g, r) => document.querySelector(`#rows${g} .row[data-r="${r}"]`);
+    const tileEl = (g, r, i) => rowEl(g, r).children[i];
+    const src = box(rowEl(0, p.from)), dst = box(rowEl(1, p.to));
+    const size = tileEl(0, p.from, 0).offsetWidth;
+    const tileX = (g, r, i) => { const q = box(tileEl(g, r, i)); return q.l + q.w / 2; };
+
+    // The cable spans the gap: from the end of the Word 1 row (A) to the
+    // start of the Word 2 row (B), `hang` above the rows' top edge, so a tile
+    // hooked on at A sits exactly level with its row. The level stretches
+    // either side are the rows themselves: tiles slide along them unhooked.
+    const hang = Math.round(size * 0.32);
+    const xA = src.r + 3, yA = src.t - hang, xB = dst.l - 3, yB = dst.t - hang;
+    const sag = Math.min(size * 0.5, 6 + Math.abs(yB - yA) * 0.1);
+    const cab = cablePath(src.l - size, xA, yA, xB, yB, dst.r + size, sag);
+
     document.body.classList.add("pouring");
+    [rowEl(0, p.from), rowEl(1, p.to)].forEach((e) => e.classList.add("tether-end"));
     scrim.hidden = false;
     const nPour = assign.length, nStay = LEN - nPour, cap = $("pour-caption");
     cap.textContent = nStay > 0
-      ? "Only the " + nPour + " non-green letter" + (nPour > 1 ? "s" : "") + " pour. The " + nStay + " green letter" +
-        (nStay > 1 ? "s stay" : " stays") + " in Word 1."
-      : "No green letters in this row, so all 5 pour.";
+      ? "Only the " + nPour + " non-green letter" + (nPour > 1 ? "s ride" : " rides") + " the tether. The " + nStay +
+        " green letter" + (nStay > 1 ? "s stay" : " stays") + " in Word 1."
+      : "No green letters in this row, so all 5 ride the tether.";
     cap.hidden = false;
-    const ease = "cubic-bezier(.45,0,.2,1)";
-    requestAnimationFrame(() => {
-      scrim.classList.add("on");
-      g0.style.transition = g1.style.transition = "transform .8s " + ease;
-      g0.style.transform = T(vw / 2, cy0, c0);
-      g1.style.transform = T(vw / 2, cy1, c1);
+
+    // The cable draws itself from the Word 2 row back to the Word 1 row.
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    const line = document.createElementNS(NS, "polyline");
+    const span = cab.pts.filter((q) => q[0] >= xA - 0.5 && q[0] <= xB + 0.5).reverse();
+    line.setAttribute("class", "cable");
+    line.setAttribute("points", span.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" "));
+    const spanLen = cab.dist(xB) - cab.dist(xA);
+    line.style.strokeDasharray = line.style.strokeDashoffset = String(Math.ceil(spanLen) + 2);
+    svg.appendChild(line);
+    const pylons = [[xA, yA], [xB, yB]].map(([x, y]) => {
+      const c = document.createElementNS(NS, "circle");
+      c.setAttribute("class", "pylon");
+      c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", 5);
+      svg.appendChild(c);
+      return c;
     });
-    setTimeout(() => {
-      if (token !== animToken) return;
-      g0.style.transition = g1.style.transition = "transform .55s " + ease;
-      g0.style.transform = T(X + oyD * k, cy0, c0);
-      g1.style.transform = T(X + oyA * k, cy1, c1);
-    }, 900);
-    setTimeout(() => {
-      if (token !== animToken) return;
-      const b = $("boards").getBoundingClientRect();
-      const center = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2 - b.left, r.top + r.height / 2 - b.top]; };
-      const srcTile = (i) => document.querySelector(`#rows0 .row[data-r="${p.from}"] .tile:nth-child(${i + 1})`);
-      const dstTile = (i) => document.querySelector(`#rows1 .row[data-r="${p.to}"] .tile:nth-child(${i + 1})`);
-      const size = srcTile(0).offsetWidth * k, grav = 2600 * k;
-      const dTop = center(dstTile(0)), dEnd = center(dstTile(LEN - 1));
-      const xCol = dTop[0];
-      const yEntry = dTop[1] - size * 0.8, yBottom = dEnd[1] + size * 1.2;
-      const fly = $("flyers");
-      fly.innerHTML = "";
-      const items = assign.slice().sort((x, y) => y.src - x.src).map((a, i) => {
-        const [, sy] = center(srcTile(a.src));
-        const tEntry = Math.sqrt(2 * Math.max(1, yEntry - sy) / grav);
-        const ty = a.dest >= 0 ? center(dstTile(a.dest))[1] : null;
-        const L = a.dest >= 0 ? Math.max(1, ty - yEntry) : 0;
-        const D = a.dest >= 0 ? Math.max(0.3, Math.min(0.8, 3 * L / (grav * tEntry))) : 0;
-        const e = el("div", "flyer " + a.state, a.letter);
-        e.style.width = e.style.height = size + "px";
-        e.style.fontSize = size * 0.56 + "px";
-        e.style.opacity = "0";
-        fly.appendChild(e);
-        return { a, el: e, sy, tEntry, L, D, delay: i * 0.26, started: false, done: false, landed: false, dead: false };
+    fly.innerHTML = "";
+    fly.appendChild(svg);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      scrim.classList.add("on");
+      line.style.strokeDashoffset = "0";
+    }));
+    setTimeout(() => pylons[1].classList.add("on"), 150);
+    setTimeout(() => pylons[0].classList.add("on"), 650);
+
+    const T_GO = 1000, v = Math.max(200, size * 5.5) / 1000, ACC = 260; // ms, px per ms, ease-in ms
+    // Each carried tile becomes a gondola where it sits; the green ones stay put.
+    const cars = assign.map((a) => {
+      const e = el("div", "car loose " + a.state);
+      const wheel = el("div", "wheel"), hanger = el("div", "hanger"), cabin = el("div", "cabin", a.letter);
+      cabin.style.width = cabin.style.height = size + "px";
+      cabin.style.left = -size / 2 + "px";
+      cabin.style.top = hanger.style.height = hang + "px";
+      cabin.style.fontSize = size * 0.56 + "px";
+      e.append(wheel, hanger, cabin);
+      e.style.opacity = "0";
+      fly.appendChild(e);
+      const d0 = cab.dist(tileX(0, p.from, a.src));
+      const kept = a.dest >= 0;
+      const dEnd = kept ? cab.dist(tileX(1, p.to, a.dest)) : cab.dist(xB);
+      return { a, e, d0, dEnd, kept, phase: "wait", wait: 0, stopAt: 0, fall: null };
+    });
+    // The tile nearest the cable leaves first; each one after it waits, so
+    // only one gondola hangs on the (short, often steep) span at a time.
+    const gapD = Math.max(size * 1.5, spanLen + size * 1.1);
+    cars.slice().sort((x, y) => y.d0 - x.d0).forEach((c, k, all) => {
+      c.wait = k ? all[k - 1].wait + Math.max(0, gapD - (all[k - 1].d0 - c.d0)) / v : 0;
+    });
+    // Tiles that don't move: Word 1's greens, and Word 2 tiles already
+    // locked in. A gondola sliding along a row hops over them.
+    const greens = [0, 1, 2, 3, 4].filter((i) => !p.src_cols.includes(i)).map((i) => tileX(0, p.from, i));
+    const dstX = [0, 1, 2, 3, 4].map((i) => tileX(1, p.to, i));
+    const hop = (x) => {
+      const fixed = x < xA ? greens
+        : x > xB ? lockedCols().filter((i) => !anim.pending.includes(i)).map((i) => dstX[i]) : [];
+      let h = 0;
+      fixed.forEach((gx) => {
+        const q = Math.max(0, 1 - Math.abs(x - gx) / (size * 1.05));
+        h = Math.max(h, q * q * (3 - 2 * q));
       });
-      const t0 = performance.now();
-      let left = items.length;
-      function frame(now) {
-        if (token !== animToken) return;
-        items.forEach((it) => {
-          if (it.done) return;
-          const t = (now - t0) / 1000 - it.delay;
-          if (t < 0) return;
-          if (!it.started) {
-            it.started = true;
-            anim.emptied.push(it.a.src);
-            const st = srcTile(it.a.src);
+      return h * size * 0.75;
+    };
+    const place = (c, d, ang) => {
+      const [x, y] = cab.at(d), onSpan = x > xA && x < xB;
+      c.e.classList.toggle("loose", !onSpan);
+      c.e.style.transform = `translate(${x}px,${y - hop(x)}px) rotate(${onSpan ? ang : 0}deg)`;
+    };
+    const ride = (t) => (t < ACC ? (v * t * t) / (2 * ACC) : v * (t - ACC / 2));
+    const t0 = performance.now();
+    let left = cars.length;
+
+    function frame(now) {
+      if (token !== animToken) return;
+      const t = now - t0;
+      cars.forEach((c) => {
+        if (c.phase === "done") return;
+        if (c.phase === "wait") {
+          if (t < T_GO - 250) return;
+          if (c.e.style.opacity === "0") {
+            // Swap the tile for its gondola, which lifts off a touch.
+            c.e.style.opacity = "1";
+            c.e.classList.add("moving");
+            anim.emptied.push(c.a.src);
+            const st = tileEl(0, p.from, c.a.src);
             if (st) st.classList.add("emptied");
-            it.el.style.opacity = "1";
+            place(c, c.d0, 0);
           }
-          const kept = it.a.dest >= 0;
-          let y, op = 1, fin = false;
-          if (t < it.tEntry) {
-            y = it.sy + 0.5 * grav * t * t;
-          } else if (kept) {
-            if (!it.landed) { it.landed = true; it.el.classList.add("land"); }
-            const q = Math.min(1, (t - it.tEntry) / it.D), e = 1 - (1 - q) * (1 - q);
-            y = yEntry + it.L * e;
-            fin = q >= 1;
-          } else {
-            if (!it.dead) { it.dead = true; it.el.classList.add("dead"); }
-            y = it.sy + 0.5 * grav * t * t;
-            op = Math.max(0, Math.min(1, (yBottom + size * 0.8 - y) / (size * 0.8)));
-            fin = y >= yBottom + size * 0.8;
-          }
-          it.el.style.opacity = op;
-          it.el.style.transform = `translate(${xCol - size / 2}px,${y - size / 2}px) rotate(90deg)`;
-          if (fin) {
-            it.done = true;
-            it.el.remove();
-            left--;
-            if (kept) {
-              anim.pending = anim.pending.filter((c) => c !== it.a.dest);
-              anim.keys[it.a.letter] = "correct";
-              pop = it.a.dest;
-              drawBoards();
-              drawKeyboard();
-            } else if (p.keys[it.a.letter] === "absent") {
-              anim.keys[it.a.letter] = "absent";
-              drawKeyboard();
-            }
-          }
-        });
-        if (left > 0) requestAnimationFrame(frame);
-        else {
-          setTimeout(() => {
-            if (token !== animToken) return;
-            scrim.classList.remove("on");
-            g0.style.transition = g1.style.transition = "transform .9s " + ease;
-            g0.style.transform = "";
-            g1.style.transform = "";
-            setTimeout(() => finishPour(token), 950);
-          }, 250);
+          if (t >= T_GO + c.wait) c.phase = "ride";
+          return;
         }
-      }
-      requestAnimationFrame(frame);
-    }, 1500);
+        if (c.phase === "ride") {
+          const tr = t - T_GO - c.wait, d = c.d0 + ride(tr);
+          if (d < c.dEnd) { place(c, d, -3); return; }
+          if (c.kept) {
+            // Arrived at its column: it locks in green.
+            c.phase = "done";
+            c.e.remove();
+            left--;
+            anim.pending = anim.pending.filter((col) => col !== c.a.dest);
+            anim.keys[c.a.letter] = "correct";
+            pop = c.a.dest;
+            drawBoards();
+            drawKeyboard();
+            return;
+          }
+          // Not in Word 2: it comes unhooked where the cable meets the row.
+          c.phase = "drop";
+          c.stopAt = t;
+          c.e.classList.add("dead", "loose");
+          const [x, y] = cab.at(c.dEnd);
+          c.fall = { x, y };
+        }
+        if (c.phase === "drop") {
+          const since = t - c.stopAt, s = since / 1000, y = c.fall.y + 0.5 * 2600 * s * s;
+          c.e.style.transform = `translate(${c.fall.x}px,${y}px) rotate(${since / 12}deg)`;
+          c.e.style.opacity = String(Math.max(0, 1 - since / 520));
+          if (since >= 520) {
+            c.phase = "done";
+            c.e.remove();
+            left--;
+            if (p.keys[c.a.letter] === "absent") { anim.keys[c.a.letter] = "absent"; drawKeyboard(); }
+          }
+        }
+      });
+      if (left > 0) { requestAnimationFrame(frame); return; }
+      setTimeout(() => {
+        if (token !== animToken) return;
+        line.style.opacity = "0";
+        pylons.forEach((c) => c.classList.remove("on"));
+        scrim.classList.remove("on");
+        setTimeout(() => finishPour(token), 500);
+      }, 350);
+    }
+    requestAnimationFrame(frame);
   }
 
   // The pour explainer pops up by itself the first two times Word 1 is solved.
@@ -547,14 +612,14 @@
   function shareText() {
     const sq = { correct: "🟩", present: "🟨", absent: "⬛" };
     const p = state.pour;
-    const lines = ["Tetherle " + label() + (p ? " 💧" : "")];
+    const lines = ["Tetherle " + label() + (p ? " 🚡" : "")];
     for (let g = 0; g < 2; g++) {
       const gs = state.guesses[g];
       if (g === 1 && !gs.length) { lines.push("Word 2 not reached"); break; }
       lines.push("Word " + (g + 1) + " " + (solvedBoard(g) ? gs.length : "X") + "/" + state.max_rows[g]);
       state.results[g].forEach((res, r) => {
         let l = res.map((x) => sq[x]).join("");
-        if (p && ((g === 0 && p.from === r) || (g === 1 && p.to === r))) l += " 💧";
+        if (p && ((g === 0 && p.from === r) || (g === 1 && p.to === r))) l += " 🚡";
         lines.push(l);
       });
     }
@@ -566,8 +631,8 @@
     const p = state.pour;
     const n = state.guesses[0].length + state.guesses[1].length;
     if (state.won) {
-      return "In " + n + " guesses, " + (p ? "pouring Word 1 row " + (p.from + 1) + " into Word 2 row " + (p.to + 1) + "."
-        : "without the pour.");
+      return "In " + n + " guesses, " + (p ? "tethering Word 1 row " + (p.from + 1) + " to Word 2 row " + (p.to + 1) + "."
+        : "without the tether.");
     }
     return solvedBoard(0) ? "Word 1 solved, but Word 2 got away." : "Word 1 got away.";
   }

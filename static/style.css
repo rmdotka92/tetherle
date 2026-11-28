@@ -168,21 +168,36 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .tile.emptied { color: transparent !important; background: transparent !important; border: 2px solid var(--own-faint) !important; box-shadow: none !important }
 .tile.keeps { box-shadow: 0 0 0 3px var(--ink) }
 
-/* The pour animation (game.js runPour): the boards turn on their side over
-   a dark scrim, and the letters fall from one into the other. */
+/* The tether animation (game.js runPour): a cable spans the gap from the
+   chosen Word 1 row's end to the Word 2 row's start; the non-green tiles are
+   the gondolas (wheel + hanger shown only while on the cable). */
 #flyers { position: absolute; inset: 0; pointer-events: none; z-index: 4 }
-.flyer {
-  position: absolute; left: 0; top: 0; display: grid; place-items: center;
-  border: 2px solid var(--soft); border-radius: var(--rad); background: var(--surface);
-  font: 700 16px/1 var(--tile); text-transform: uppercase; color: var(--ink);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, .4); will-change: transform;
+#flyers svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible }
+.cable { fill: none; stroke: var(--own); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: stroke-dashoffset .6s cubic-bezier(.45,0,.2,1), opacity .4s }
+.pylon { fill: var(--surface); stroke: var(--own); stroke-width: 3; transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .3s cubic-bezier(.3,1.6,.5,1) }
+.pylon.on { transform: scale(1) }
+.car { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform }
+.car .wheel {
+  position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--surface); border: 2px solid var(--own); box-sizing: border-box;
 }
-.flyer.present { background: var(--present); color: var(--on-present); border-color: transparent }
-.flyer.absent { background: var(--absent); color: var(--on-absent); border-color: transparent }
-.flyer.land { background: var(--correct); color: var(--on-correct); border-color: transparent }
-.flyer.dead { background: var(--absent); border-color: var(--absent); color: var(--soft); box-shadow: none }
+.car .hanger { position: absolute; left: -1px; top: 0; width: 2px; background: var(--own) }
+.car .cabin {
+  position: absolute; display: grid; place-items: center;
+  border: 2px solid transparent; border-radius: var(--rad); background: var(--surface);
+  font: 700 16px/1 var(--tile); text-transform: uppercase; color: var(--ink);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .4);
+}
+.car.present .cabin { background: var(--present); color: var(--on-present) }
+.car.absent .cabin { background: var(--absent); color: var(--on-absent) }
+.car.moving .cabin { box-shadow: 0 8px 18px rgba(0, 0, 0, .5) }
+.car.dead .cabin { background: var(--absent); color: var(--soft); box-shadow: none }
+.car .wheel, .car .hanger { transition: opacity .2s }
+.car.loose .wheel, .car.loose .hanger { opacity: 0 }
 #board0 { position: relative; z-index: 2 }
 #board1 { position: relative; z-index: 1 }
+/* While tethering, only the two rows the cable joins stay bright. */
+body.pouring .board h2, body.pouring .row:not(.tether-end) { opacity: .22; transition: opacity .3s }
 body.pouring #boards { z-index: 10 }
 #scrim { position: fixed; inset: 0; background: rgba(4, 16, 20, .88); z-index: 9; opacity: 0; transition: opacity .5s }
 #scrim.on { opacity: 1 }

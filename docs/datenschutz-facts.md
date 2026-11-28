@@ -62,12 +62,12 @@ No tracking, advertising or analytics cookies. All are technically necessary
 | `ld_sso` | cookie | only during the round trip to login.dharamgames.com: random state + the page to return to | 10 minutes |
 | `dg_checked` | cookie | the silent "already logged in at dharamgames?" check was done | 12 hours |
 | `ld_theme` | localStorage | light/dark mode choice | until cleared |
-| `tetherle-help-seen`, `tetherle-pour-intro` | localStorage | How to play / the pour explainer already seen, so they don't pop up again | until cleared |
+| `tetherle-help-seen`, `tetherle-pour-intro` | localStorage | How to play / the tether explainer already seen, so they don't pop up again | until cleared |
 
 ## 5. Playing without an account
 
 - Stored under the random `pid`: each daily puzzle played and the current
-  practice game (the word pair, the guesses, the pour if used, solved or
+  practice game (the word pair, the guesses, the tether if used, solved or
   not). Anonymous practice games go 30 days after they were last played.
 - **Deleted after 30 days** (nightly job at 04:00 UTC).
 - No stats or streaks are shown without an account.

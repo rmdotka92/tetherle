@@ -1,7 +1,7 @@
 # Tetherle
 
 A daily word game at [tetherle.com](https://tetherle.com): two Wordle boards and one loan. Solve Word 1 (6 tries),
-then Word 2 (5 tries). Once per game, from Word 2's third row, pour one of your Word 1 rows into Word 2: its
+then Word 2 (5 tries). Once per game, from Word 2's third row, tether one of your Word 1 rows to Word 2 ("pour" in the code and API): its
 non-green letters fall down, the ones Word 2 has lock in green where they belong, the rest are shown as not in it.
 
 Started as the Cascadle prototype (a claude.ai artifact) and rebuilt on the same stack as Halfle and LangClang:
@@ -25,7 +25,7 @@ in Docker Compose behind Caddy and Cloudflare. Deployment: [docs/deploy.md](docs
 | `identity.py`, `auth.py`, `sso.py`, `accounts.py` | Anonymous `pid` cookie, login through login.dharamgames.com, data export, deletion when the login site says so |
 | `contact.py`, `ratelimit.py`, `observability.py` | Contact form via Resend, per-player/IP limits, JSON logs + Sentry |
 | `jobs.py`, `retention.py`, `backup/` | Nightly retention (anonymous games > 30 days) and encrypted backups to R2 |
-| `templates/`, `static/` | Pages, `game.js` (boards, keyboard, the pour animation), styles, self-hosted fonts |
+| `templates/`, `static/` | Pages, `game.js` (boards, keyboard, the tether animation), styles, self-hosted fonts |
 | `data/answers.txt`, `data/allowed.txt` | Answer words (949) and every accepted guess (14,854), from the Cascadle prototype |
 | `tools/build_puzzles.py` | The offline pair builder |
 

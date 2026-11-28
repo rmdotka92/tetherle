@@ -18,25 +18,123 @@ Nightly: backup container ─► Cloudflare R2 (03:00 UTC)   jobs container ─�
 Do the accounts first (steps 1–5), then the droplet (6–8). Step 9 is the
 launch-day checklist.
 
-## 1. Cloudflare DNS
+## 1. Cloudflare: the domain
 
-Add `tetherle.com` to Cloudflare (if it isn't there yet) and point your
-registrar's nameservers at it. Once the droplet exists (step 6), add:
+Cloudflare runs `tetherle.com`'s DNS and sits in front of the droplet (TLS,
+caching, attack filtering). The domain stays registered where you bought it;
+only its **nameservers** move to Cloudflare. Steps 1a–1c can happen now; 1d
+waits for the droplet (step 6) and 1e for Caddy (step 8).
 
-| Type | Name | Content | Proxy |
-|---|---|---|---|
-| A | `tetherle.com` | droplet IPv4 | Proxied (orange) |
-| A | `www` | droplet IPv4 | Proxied (orange) |
+### 1a. Before you start (registrar)
 
-SSL/TLS mode: the same as whichcity.net (check its SSL/TLS → Overview page).
+Log in where you bought `tetherle.com` (Spaceship for the other games) and
+check two things on the domain's page:
+
+* **DNSSEC: off.** If it's on, turn it off first and wait for that to apply,
+  otherwise the domain stops resolving when the nameservers change. Cloudflare
+  can turn DNSSEC back on later (1f).
+* **No domain lock or pending transfer** blocking nameserver changes (an
+  ordinary "transfer lock" is fine; it only stops transfers, not nameserver
+  edits).
+
+### 1b. Add the site to Cloudflare
+
+1. dash.cloudflare.com → the same account as the other games → **Account
+   Home → Add a domain** (older UI: *Add a site*).
+2. Enter `tetherle.com` (no `www`, no `https://`). Keep **"Quick scan for DNS
+   records"** selected → Continue.
+3. Plan: **Free** → Continue.
+4. Review the imported DNS records. Anything the registrar added for its own
+   parking page (A / AAAA / CNAME records pointing at the registrar's IPs, e.g.
+   Spaceship's `34.216.117.25` and `54.149.79.189`) is not yours: **delete
+   it**. Keep only email records (MX, TXT with `v=spf1`, DKIM) if you set any
+   up yourself. An empty list is fine. → Continue.
+5. Cloudflare shows **two nameservers**, like `xxx.ns.cloudflare.com` and
+   `yyy.ns.cloudflare.com`. They are specific to your account; copy them
+   exactly. They're also on the domain's **Overview** page later.
+
+### 1c. Point the registrar at Cloudflare
+
+1. At the registrar: the domain → **Nameservers** → **Custom** (Spaceship:
+   Domains → tetherle.com → Nameservers → Custom DNS).
+2. Replace all existing nameservers with the two from 1b. Save.
+3. Back in Cloudflare → the domain → Overview → **Check nameservers now**.
+
+It takes from minutes to a few hours (rarely up to 24 h). Cloudflare emails
+you when the domain is **Active**. To check yourself, on the laptop:
+
+```sh
+dig NS tetherle.com +short      # the two *.ns.cloudflare.com names = done
+```
+
+While you wait, set the zone's security defaults (the domain → SSL/TLS):
+
+* **SSL/TLS → Overview → Configure → Full (strict)**: Cloudflare talks HTTPS
+  to Caddy and checks its certificate. (Same as whichcity.net and
+  dharamgames.com; never "Flexible", which would make Caddy's redirect loop.)
+* **SSL/TLS → Edge Certificates → Minimum TLS Version: 1.2**.
+* Leave **Always Use HTTPS off for now**; it's turned on in 1e.
+
+### 1d. DNS records (once the droplet exists, step 6)
+
+The domain → **DNS → Records → Add record**, twice:
+
+| Type | Name | IPv4 address | Proxy status | TTL |
+|---|---|---|---|---|
+| A | `@` (shows as `tetherle.com`) | droplet IPv4 | **DNS only (grey cloud) for now** | Auto |
+| A | `www` | droplet IPv4 | **DNS only (grey cloud) for now** | Auto |
+
+The droplet IPv4 is on DigitalOcean → Droplets → tetherle (the `ipv4` line,
+not the private `10.x` one). Grey first, so Caddy can fetch its first
+certificate directly from Let's Encrypt in step 8. Check from the laptop:
+
+```sh
+dig tetherle.com +short         # the droplet's IP
+dig www.tetherle.com +short     # the same IP
+```
+
+### 1e. Switch on the proxy (after step 8 works)
+
+Once `curl -sI https://tetherle.com/healthz` returns 200 with the records
+still grey (Caddy has its certificate):
+
+1. DNS → Records → edit each of the two A records → Proxy status **Proxied
+   (orange cloud)** → Save.
+2. SSL/TLS → Edge Certificates → **Always Use HTTPS: on** (see step 7 for
+   why).
+3. Check again from the laptop:
+
+   ```sh
+   dig tetherle.com +short                     # now Cloudflare addresses (104.x / 172.6x), not the droplet
+   curl -sI https://tetherle.com/healthz        # 200, with a "server: cloudflare" header
+   curl -sI http://tetherle.com/                # 301 to https://
+   curl -sI https://www.tetherle.com/           # 301 to https://tetherle.com/
+   ```
+
+Caddy renews its certificate by itself about 30 days before it expires; it
+works behind the proxy for the other games. If a renewal ever fails
+(`sudo journalctl -u caddy | grep -i -E "error|obtain"`), grey both records,
+`sudo systemctl reload caddy`, wait for the "certificate obtained" line, and
+switch them back to orange.
+
+### 1f. Optional, any time after it's Active
+
+* **DNSSEC**: the domain → DNS → Settings → Enable DNSSEC; Cloudflare shows a
+  DS record to paste at the registrar (Spaceship: the domain → DNSSEC).
+* **Bot Fight Mode** (Security → Bots): leave **off**. It challenges the
+  server-to-server calls with login.dharamgames.com (step 3), which then
+  fail.
+* **Email**: Tetherle doesn't need mail on its own domain (contact mail goes
+  through dharamgames.com, step 2). If you want `@tetherle.com` addresses,
+  Email → Email Routing sets up the MX records for you.
 
 ## 2. Resend
 
 **Contact form: the shared dharamgames.com sender.** The form sends from
 `Tetherle contact form <contact-form@dharamgames.com>` to `contact@dharamgames.com`
 (Cloudflare Email Routing forwards it to the owner's inbox). dharamgames.com is
-verified in Resend once for all the games (Tetherle's `docs/deploy.md` has the
-steps). Put the shared `dharamgames-contact-forms` key ("Sending access", domain
+verified in Resend once for all the games (LangClang's `docs/deploy.md`,
+step 2, has the steps; nothing to redo for Tetherle). Put the shared `dharamgames-contact-forms` key ("Sending access", domain
 dharamgames.com) in `.env` as `RESEND_API_KEY`. The sender name and the subject
 (`tetherle.com contact form: <name>`) say which game a message came from.
 
@@ -246,9 +344,8 @@ sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
 `X-Real-IP` matters: the rate limiter (ratelimit.py) keys on it.
 
 `www` redirects to the bare domain with a 301 (`permanent`), so there is one
-address for search and link previews. Also turn on Cloudflare → SSL/TLS →
-Edge Certificates → **Always Use HTTPS**: Cloudflare then answers `http://`
-with a 301 itself. Without it, Caddy's own redirect is a 308, which some
+address for search and link previews. Cloudflare's **Always Use HTTPS**
+(turned on in step 1e) answers `http://` with a 301 itself. Without it, Caddy's own redirect is a 308, which some
 link-preview bots don't follow.
 
 ## 8. Start it
@@ -258,9 +355,11 @@ cd ~/tetherle
 docker compose up -d --build
 docker compose ps                      # web, db, jobs, backup: all running; web "healthy"
 docker compose logs web | head         # "database schema is up to date (revision 0001)"
-curl -sI https://tetherle.com/healthz    # 200
+curl -sI https://tetherle.com/healthz    # 200 (records still grey: straight from Caddy)
 docker compose exec backup backup.sh manual   # first backup, checks the R2 credentials
 ```
+
+Now switch Cloudflare's proxy on: step 1e.
 
 Then on your phone: open tetherle.com, play a guess, log in with your
 `ADMIN_EMAIL`, open `/admin` with the new `ADMIN_TOKEN`, and check Umami → Tetherle → Realtime. Exclude your own devices
