@@ -5,11 +5,10 @@
    all come from the server.
 
    The tether (internally still "pour": the API, the state and the element
-   ids) is animated by runPour: a cable runs from Word 2's current row to the
-   chosen Word 1 row across the gap between the boards; the row's non-green
-   tiles are the gondolas, sliding off the end of their row, riding the cable
-   and sliding along Word 2's row into place. Green tiles stay put; tiles Word
-   2 lacks come unhooked at the far end and drop away. */
+   ids) is animated by runPour: the two boards slide until the chosen Word 1
+   row and Word 2's current row are level, and a straight tube opens between
+   them. The non-green letters slide through it along the Word 2 row; those
+   Word 2 has stick in their column, the rest run off the end and fall. */
 (function () {
   "use strict";
 
@@ -17,6 +16,7 @@
   const $ = (id) => document.getElementById(id);
   const RANK = { absent: 1, present: 2, correct: 3 };
   const LEN = 5;
+  const DEMO = new URLSearchParams(location.search).has("demo");
   const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // What's on screen but not on the server: the row being typed, the pour
@@ -298,7 +298,7 @@
   }
 
   function press(k) {
-    if (state.over || anim) return;
+    if (DEMO || state.over || anim) return;
     if (ui !== "play") { if (k === "ESC") cancelPick(); return; }
     if (k === "ENTER") submit();
     else if (k === "BACK") back();
@@ -308,7 +308,7 @@
   // --- the pour ------------------------------------------------------------ //
 
   function startPick() {
-    if (!state.can_pour || busy) return;
+    if (DEMO || !state.can_pour || busy) return;
     ui = "pick";
     msg("");
     draw();
@@ -376,6 +376,7 @@
     $("scrim").classList.remove("on");
     $("scrim").hidden = true;
     $("pour-caption").hidden = true;
+    ["board0", "board1"].forEach((id) => { $(id).style.transform = ""; $(id).classList.remove("aligning"); });
   }
 
   function finishPour(token) {
@@ -386,202 +387,156 @@
     draw();
   }
 
-  // The cable, as a polyline the cabins ride along (coordinates inside
-  // #boards): level just above the Word 1 row, a sagging span across the gap
-  // between the boards, level again above the Word 2 row. `at(d)` is the
-  // point d pixels along it, `dist(x)` how far along x is.
-  function cablePath(x0, xA, yA, xB, yB, x1, sag) {
-    const pts = [[x0, yA]];
-    for (let x = x0 + 2; x < xA; x += 2) pts.push([x, yA]);
-    const span = Math.max(1, xB - xA);
-    for (let i = 0; i <= 40; i++) {
-      const t = i / 40;
-      pts.push([xA + span * t, yA + (yB - yA) * t + sag * 4 * t * (1 - t)]);
-    }
-    for (let x = xB + 2; x <= x1; x += 2) pts.push([x, yB]);
-    const len = [0];
-    for (let i = 1; i < pts.length; i++) {
-      len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-    }
-    const at = (d) => {
-      d = Math.max(0, Math.min(len[len.length - 1], d));
-      let i = 1;
-      while (i < len.length - 1 && len[i] < d) i++;
-      const f = (d - len[i - 1]) / Math.max(1e-6, len[i] - len[i - 1]);
-      return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f];
-    };
-    const dist = (x) => {
-      let i = 1;
-      while (i < pts.length - 1 && pts[i][0] < x) i++;
-      const f = (x - pts[i - 1][0]) / Math.max(1e-6, pts[i][0] - pts[i - 1][0]);
-      return len[i - 1] + (len[i] - len[i - 1]) * Math.max(0, Math.min(1, f));
-    };
-    return { pts, total: len[len.length - 1], at, dist };
-  }
-
-  function runPour() {
-    const token = ++animToken, p = state.pour, scrim = $("scrim"), fly = $("flyers");
-    const assign = assignment();
-    const b = $("boards").getBoundingClientRect();
-    const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left - b.left, t: r.top - b.top, r: r.right - b.left, w: r.width, h: r.height }; };
-    const rowEl = (g, r) => document.querySelector(`#rows${g} .row[data-r="${r}"]`);
-    const tileEl = (g, r, i) => rowEl(g, r).children[i];
-    const src = box(rowEl(0, p.from)), dst = box(rowEl(1, p.to));
-    const size = tileEl(0, p.from, 0).offsetWidth;
-    const tileX = (g, r, i) => { const q = box(tileEl(g, r, i)); return q.l + q.w / 2; };
-
-    // The cable spans the gap: from the end of the Word 1 row (A) to the
-    // start of the Word 2 row (B), `hang` above the rows' top edge, so a tile
-    // hooked on at A sits exactly level with its row. The level stretches
-    // either side are the rows themselves: tiles slide along them unhooked.
-    const hang = Math.round(size * 0.32);
-    const xA = src.r + 3, yA = src.t - hang, xB = dst.l - 3, yB = dst.t - hang;
-    const sag = Math.min(size * 0.5, 6 + Math.abs(yB - yA) * 0.1);
-    const cab = cablePath(src.l - size, xA, yA, xB, yB, dst.r + size, sag);
-
+  // The overlay, the caption and the two highlighted rows.
+  function startPour(p, nPour) {
     document.body.classList.add("pouring");
-    [rowEl(0, p.from), rowEl(1, p.to)].forEach((e) => e.classList.add("tether-end"));
+    document.querySelectorAll(`#rows0 .row[data-r="${p.from}"], #rows1 .row[data-r="${p.to}"]`)
+      .forEach((e) => e.classList.add("tether-end"));
+    const scrim = $("scrim"), cap = $("pour-caption"), nStay = LEN - nPour;
     scrim.hidden = false;
-    const nPour = assign.length, nStay = LEN - nPour, cap = $("pour-caption");
     cap.textContent = nStay > 0
       ? "Only the " + nPour + " non-green letter" + (nPour > 1 ? "s ride" : " rides") + " the tether. The " + nStay +
         " green letter" + (nStay > 1 ? "s stay" : " stays") + " in Word 1."
       : "No green letters in this row, so all 5 ride the tether.";
     cap.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => scrim.classList.add("on")));
+  }
 
-    // The cable draws itself from the Word 2 row back to the Word 1 row.
-    const NS = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(NS, "svg");
-    const line = document.createElementNS(NS, "polyline");
-    const span = cab.pts.filter((q) => q[0] >= xA - 0.5 && q[0] <= xB + 0.5).reverse();
-    line.setAttribute("class", "cable");
-    line.setAttribute("points", span.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" "));
-    const spanLen = cab.dist(xB) - cab.dist(xA);
-    line.style.strokeDasharray = line.style.strokeDashoffset = String(Math.ceil(spanLen) + 2);
-    svg.appendChild(line);
-    const pylons = [[xA, yA], [xB, yB]].map(([x, y]) => {
-      const c = document.createElementNS(NS, "circle");
-      c.setAttribute("class", "pylon");
-      c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", 5);
-      svg.appendChild(c);
-      return c;
-    });
+  // The tether animation: the two boards slide up/down until the chosen
+  // Word 1 row and the Word 2 row are level, and a straight glass tube opens
+  // across the gap between them. The non-green letters slide out of their
+  // tiles, through the tube (visible inside it) and along the Word 2 row.
+  // Letters Word 2 has stick in their column; the rest run on past the end
+  // of the row and fall. Then the boards slide back.
+  function runPour() {
+    const token = ++animToken, p = state.pour;
+    const assign = assignment();
+    const rowEl = (g, r) => document.querySelector(`#rows${g} .row[data-r="${r}"]`);
+    if (!rowEl(0, p.from) || !rowEl(1, p.to)) { finishPour(token); return; }
+    startPour(p, assign.length);
+
+    // Level the two rows: each board moves half the difference.
+    const mid = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
+    const dy = mid(rowEl(1, p.to)) - mid(rowEl(0, p.from));
+    const b0 = $("board0"), b1 = $("board1");
+    [b0, b1].forEach((e) => e.classList.add("aligning"));
+    b0.style.transform = `translateY(${dy / 2}px)`;
+    b1.style.transform = `translateY(${-dy / 2}px)`;
+    setTimeout(() => { if (token === animToken) tunnelRun(token, assign); }, Math.abs(dy) > 1 ? 550 : 50);
+  }
+
+  function tunnelRun(token, assign) {
+    const p = state.pour, fly = $("flyers");
+    const b = $("boards").getBoundingClientRect();
+    const rowEl = (g, r) => document.querySelector(`#rows${g} .row[data-r="${r}"]`);
+    const r0 = rowEl(0, p.from), r1 = rowEl(1, p.to);
+    const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left - b.left, r: r.right - b.left, t: r.top - b.top, w: r.width, h: r.height }; };
+    const src = box(r0), dst = box(r1);
+    const tileX = (row, i) => { const q = box(row.children[i]); return q.l + q.w / 2; };
+    const size = r0.children[0].offsetWidth;
+    const y = (src.t + src.h / 2 + dst.t + dst.h / 2) / 2;
+    const x1 = src.r + 1, x2 = dst.l - 1, T = size * 1.3, xEnd = dst.r + size * 0.6;
+
+    // The tube: its back under the letters, its walls and collars over
+    // them, so a letter is seen inside it.
     fly.innerHTML = "";
-    fly.appendChild(svg);
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      scrim.classList.add("on");
-      line.style.strokeDashoffset = "0";
-    }));
-    setTimeout(() => pylons[1].classList.add("on"), 150);
-    setTimeout(() => pylons[0].classList.add("on"), 650);
+    const NS = "http://www.w3.org/2000/svg";
+    const mk = (tag, cls, attrs) => {
+      const e = document.createElementNS(NS, tag);
+      e.setAttribute("class", cls);
+      Object.keys(attrs).forEach((k) => e.setAttribute(k, attrs[k]));
+      return e;
+    };
+    const back = mk("svg", "tube", {}), front = mk("svg", "tube", {});
+    const ry = T / 2, w = Math.max(0, x2 - x1), fw = 6, fh = T + 10;
+    const wall = (yy) => mk("line", "tube-wall grow", { x1, y1: yy, x2, y2: yy });
+    // A square pipe with a collar at each end.
+    back.append(mk("rect", "tube-glass grow", { x: x1, y: y - ry, width: w, height: T }));
+    front.append(wall(y - ry), wall(y + ry),
+      mk("rect", "tube-flange", { x: x1 - fw / 2, y: y - fh / 2, width: fw, height: fh, rx: 2 }),
+      mk("rect", "tube-flange far", { x: x2 - fw / 2, y: y - fh / 2, width: fw, height: fh, rx: 2 }));
+    const lane = el("div", "tunnel-lane");
+    fly.append(back, lane, front);
 
-    const T_GO = 1000, v = Math.max(200, size * 5.5) / 1000, ACC = 260; // ms, px per ms, ease-in ms
-    // Each carried tile becomes a gondola where it sits; the green ones stay put.
-    const cars = assign.map((a) => {
-      const e = el("div", "car loose " + a.state);
-      const wheel = el("div", "wheel"), hanger = el("div", "hanger"), cabin = el("div", "cabin", a.letter);
-      cabin.style.width = cabin.style.height = size + "px";
-      cabin.style.left = -size / 2 + "px";
-      cabin.style.top = hanger.style.height = hang + "px";
-      cabin.style.fontSize = size * 0.56 + "px";
-      e.append(wheel, hanger, cabin);
-      e.style.opacity = "0";
-      fly.appendChild(e);
-      const d0 = cab.dist(tileX(0, p.from, a.src));
-      const kept = a.dest >= 0;
-      const dEnd = kept ? cab.dist(tileX(1, p.to, a.dest)) : cab.dist(xB);
-      return { a, e, d0, dEnd, kept, phase: "wait", wait: 0, stopAt: 0, fall: null };
+    const items = assign.map((a) => {
+      const car = el("div", "slider " + a.state, a.letter);
+      car.style.width = car.style.height = size + "px";
+      car.style.fontSize = size * 0.56 + "px";
+      car.style.opacity = "0";
+      lane.appendChild(car);
+      const x0 = tileX(r0, a.src);
+      const xStop = a.dest >= 0 ? tileX(r1, a.dest) : xEnd;
+      return { a, car, x0, xStop, phase: "wait", stopAt: 0 };
     });
-    // The tile nearest the cable leaves first; each one after it waits, so
-    // only one gondola hangs on the (short, often steep) span at a time.
-    const gapD = Math.max(size * 1.5, spanLen + size * 1.1);
-    cars.slice().sort((x, y) => y.d0 - x.d0).forEach((c, k, all) => {
-      c.wait = k ? all[k - 1].wait + Math.max(0, gapD - (all[k - 1].d0 - c.d0)) / v : 0;
-    });
-    // Tiles that don't move: Word 1's greens, and Word 2 tiles already
-    // locked in. A gondola sliding along a row hops over them.
-    const greens = [0, 1, 2, 3, 4].filter((i) => !p.src_cols.includes(i)).map((i) => tileX(0, p.from, i));
-    const dstX = [0, 1, 2, 3, 4].map((i) => tileX(1, p.to, i));
-    const hop = (x) => {
-      const fixed = x < xA ? greens
-        : x > xB ? lockedCols().filter((i) => !anim.pending.includes(i)).map((i) => dstX[i]) : [];
-      let h = 0;
-      fixed.forEach((gx) => {
-        const q = Math.max(0, 1 - Math.abs(x - gx) / (size * 1.05));
-        h = Math.max(h, q * q * (3 - 2 * q));
-      });
-      return h * size * 0.75;
-    };
-    const place = (c, d, ang) => {
-      const [x, y] = cab.at(d), onSpan = x > xA && x < xB;
-      c.e.classList.toggle("loose", !onSpan);
-      c.e.style.transform = `translate(${x}px,${y - hop(x)}px) rotate(${onSpan ? ang : 0}deg)`;
-    };
+    const place = (it, x, extra) => { it.car.style.transform = `translate(${x - size / 2}px,${y - size / 2}px)` + (extra || ""); };
+
+    const T_GO = 700, v = Math.max(160, size * 4.5) / 1000, ACC = 300;
     const ride = (t) => (t < ACC ? (v * t * t) / (2 * ACC) : v * (t - ACC / 2));
     const t0 = performance.now();
-    let left = cars.length;
+    let left = items.length;
 
     function frame(now) {
       if (token !== animToken) return;
       const t = now - t0;
-      cars.forEach((c) => {
-        if (c.phase === "done") return;
-        if (c.phase === "wait") {
-          if (t < T_GO - 250) return;
-          if (c.e.style.opacity === "0") {
-            // Swap the tile for its gondola, which lifts off a touch.
-            c.e.style.opacity = "1";
-            c.e.classList.add("moving");
-            anim.emptied.push(c.a.src);
-            const st = tileEl(0, p.from, c.a.src);
+      items.forEach((it) => {
+        if (it.phase === "done") return;
+        if (it.phase === "wait") {
+          if (t < T_GO - 200) return;
+          if (it.car.style.opacity === "0") {
+            // The letter lifts out of its tile, leaving it empty.
+            it.car.style.opacity = "1";
+            place(it, it.x0);
+            anim.emptied.push(it.a.src);
+            const st = r0.children[it.a.src];
             if (st) st.classList.add("emptied");
-            place(c, c.d0, 0);
           }
-          if (t >= T_GO + c.wait) c.phase = "ride";
+          if (t >= T_GO) it.phase = "ride";
           return;
         }
-        if (c.phase === "ride") {
-          const tr = t - T_GO - c.wait, d = c.d0 + ride(tr);
-          if (d < c.dEnd) { place(c, d, -3); return; }
-          if (c.kept) {
-            // Arrived at its column: it locks in green.
-            c.phase = "done";
-            c.e.remove();
+        if (it.phase === "ride") {
+          const x = it.x0 + ride(t - T_GO);
+          it.car.classList.toggle("inside", x > x1 - size / 2 && x < x2 + size / 2);
+          if (x < it.xStop) { place(it, x); return; }
+          it.car.classList.remove("inside");
+          if (it.a.dest >= 0) {
+            // It sticks in its column and turns green.
+            it.phase = "done";
+            it.car.remove();
             left--;
-            anim.pending = anim.pending.filter((col) => col !== c.a.dest);
-            anim.keys[c.a.letter] = "correct";
-            pop = c.a.dest;
+            anim.pending = anim.pending.filter((col) => col !== it.a.dest);
+            anim.keys[it.a.letter] = "correct";
+            pop = it.a.dest;
             drawBoards();
             drawKeyboard();
             return;
           }
-          // Not in Word 2: it comes unhooked where the cable meets the row.
-          c.phase = "drop";
-          c.stopAt = t;
-          c.e.classList.add("dead", "loose");
-          const [x, y] = cab.at(c.dEnd);
-          c.fall = { x, y };
+          // Not in Word 2: off the end of the row, and down.
+          it.phase = "drop";
+          it.stopAt = t;
+          it.car.classList.add("dead");
         }
-        if (c.phase === "drop") {
-          const since = t - c.stopAt, s = since / 1000, y = c.fall.y + 0.5 * 2600 * s * s;
-          c.e.style.transform = `translate(${c.fall.x}px,${y}px) rotate(${since / 12}deg)`;
-          c.e.style.opacity = String(Math.max(0, 1 - since / 520));
-          if (since >= 520) {
-            c.phase = "done";
-            c.e.remove();
+        if (it.phase === "drop") {
+          const since = t - it.stopAt, s = since / 1000;
+          const x = it.xStop + v * since * 0.6;
+          it.car.style.transform = `translate(${x - size / 2}px,${y - size / 2 + 0.5 * 2600 * s * s}px) rotate(${since / 6}deg)`;
+          it.car.style.opacity = String(Math.max(0, 1 - since / 560));
+          if (since >= 560) {
+            it.phase = "done";
+            it.car.remove();
             left--;
-            if (p.keys[c.a.letter] === "absent") { anim.keys[c.a.letter] = "absent"; drawKeyboard(); }
+            if (p.keys[it.a.letter] === "absent") { anim.keys[it.a.letter] = "absent"; drawKeyboard(); }
           }
         }
       });
       if (left > 0) { requestAnimationFrame(frame); return; }
       setTimeout(() => {
         if (token !== animToken) return;
-        line.style.opacity = "0";
-        pylons.forEach((c) => c.classList.remove("on"));
-        scrim.classList.remove("on");
-        setTimeout(() => finishPour(token), 500);
-      }, 350);
+        back.classList.add("closing");
+        front.classList.add("closing");
+        $("board0").style.transform = $("board1").style.transform = "";
+        $("scrim").classList.remove("on");
+        setTimeout(() => finishPour(token), 550);
+      }, 400);
     }
     requestAnimationFrame(frame);
   }
@@ -861,6 +816,68 @@
       .finally(() => { busy = false; });
   }
 
+  // --- demo: /?demo=1 -------------------------------------------------------- //
+  // Plays the tether animation on a made-up game, with buttons to pick the
+  // Word 1 row and replay. No requests are sent and typing does nothing.
+  function demoEvaluate(guess, answer) {
+    const res = Array(LEN).fill("absent"), left = {};
+    for (let i = 0; i < LEN; i++) {
+      if (guess[i] === answer[i]) res[i] = "correct"; else left[answer[i]] = (left[answer[i]] || 0) + 1;
+    }
+    for (let i = 0; i < LEN; i++) {
+      if (res[i] !== "correct" && left[guess[i]]) { res[i] = "present"; left[guess[i]]--; }
+    }
+    return res;
+  }
+
+  function demoState(from) {
+    const w1 = "plant", w2 = "chest", g0 = ["smart", "chose", "guide", "plant"], g1 = ["brown", "light"];
+    const r0 = g0.map((w) => demoEvaluate(w, w1)), r1 = g1.map((w) => demoEvaluate(w, w2));
+    const cols = r0.map((r) => [0, 1, 2, 3, 4].filter((i) => r[i] !== "correct"));
+    const used = {}, locked = {}, keys = {};
+    cols[from].forEach((i) => {
+      const c = g0[from][i];
+      for (let j = 0; j < LEN; j++) {
+        if (!used[j] && w2[j] === c) { used[j] = true; locked[String(j)] = c; keys[c] = "correct"; return; }
+      }
+    });
+    cols[from].forEach((i) => { const c = g0[from][i]; if (!keys[c]) keys[c] = "absent"; });
+    return {
+      mode: "demo", started: true, guesses: [g0, g1], results: [r0, r1], active: 1, max_rows: [6, 5],
+      pour_after: 2, can_pour: false, pour_cols: cols, locked, over: false, won: false, answers: [w1, null],
+      pour: { from, to: g1.length, locked, keys, src_cols: cols[from] },
+    };
+  }
+
+  function startDemo() {
+    let from = 1;
+    const bar = el("div", "demo-bar");
+    const play = () => {
+      animToken++;
+      $("flyers").innerHTML = "";
+      cleanupPour();
+      state = demoState(from);
+      ui = "play"; pick = -1; note = "";
+      resetBuf();
+      anim = { pending: lockedCols(), emptied: [], keys: {} };
+      draw();
+      requestAnimationFrame(() => runPour());
+      bar.querySelectorAll("[data-from]").forEach((x) => x.classList.toggle("on", Number(x.dataset.from) === from));
+    };
+    const btn = (label, data, fn) => {
+      const x = el("button", "chip", label);
+      x.type = "button";
+      Object.keys(data).forEach((k) => (x.dataset[k] = data[k]));
+      x.addEventListener("click", () => { x.blur(); fn(); play(); });
+      bar.appendChild(x);
+    };
+    bar.appendChild(el("span", "demo-sep", "Word 1 row:"));
+    [0, 1, 2].forEach((r) => btn(String(r + 1), { from: r }, () => { from = r; }));
+    btn("Replay", {}, () => {});
+    document.body.appendChild(bar);
+    play();
+  }
+
   // --- wiring -------------------------------------------------------------- //
 
   const anyDialogOpen = () => [...document.querySelectorAll("dialog")].some((d) => d.open);
@@ -897,6 +914,6 @@
   });
   document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => $(b.dataset.close).close()));
 
-  resetBuf();
-  draw();
+  if (DEMO) startDemo();
+  else { resetBuf(); draw(); }
 })();

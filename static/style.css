@@ -115,7 +115,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
    pour panel, the keyboard. Empty tiles have a faint outline, filled ones a
    stronger one. --- */
 .wrap { width: 100%; max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px }
-.game { --t: clamp(22px, calc((100vw - 120px) / 10), 52px); --gap: 5px; --gutter: clamp(18px, 6vw, 44px) }
+.game { --t: clamp(22px, calc((100vw - 140px) / 10), 52px); --gap: 5px; --gutter: clamp(28px, 9vw, 60px) }
 
 /* Daily | Practice, and in practice the "New game" button. */
 .modes { width: 100%; display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
@@ -168,32 +168,32 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .tile.emptied { color: transparent !important; background: transparent !important; border: 2px solid var(--own-faint) !important; box-shadow: none !important }
 .tile.keeps { box-shadow: 0 0 0 3px var(--ink) }
 
-/* The tether animation (game.js runPour): a cable spans the gap from the
-   chosen Word 1 row's end to the Word 2 row's start; the non-green tiles are
-   the gondolas (wheel + hanger shown only while on the cable). */
+/* The tether animation (game.js runPour): the boards slide until the two
+   rows are level, then a straight glass tube joins them. The tube's back is
+   drawn under the sliding letters and its walls and collars over them. */
+.board.aligning { transition: opacity .25s, transform .5s cubic-bezier(.45,0,.2,1) }
+.tunnel-lane { position: absolute; inset: 0 }
+.tube { transition: opacity .4s }
+.tube.closing { opacity: 0 }
+.tube-glass { fill: var(--own); fill-opacity: .16 }
+.tube-wall { stroke: var(--own); stroke-width: 3; stroke-linecap: butt }
 #flyers { position: absolute; inset: 0; pointer-events: none; z-index: 4 }
 #flyers svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible }
-.cable { fill: none; stroke: var(--own); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: stroke-dashoffset .6s cubic-bezier(.45,0,.2,1), opacity .4s }
-.pylon { fill: var(--surface); stroke: var(--own); stroke-width: 3; transform-box: fill-box; transform-origin: center; transform: scale(0); transition: transform .3s cubic-bezier(.3,1.6,.5,1) }
-.pylon.on { transform: scale(1) }
-.car { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform }
-.car .wheel {
-  position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%;
-  background: var(--surface); border: 2px solid var(--own); box-sizing: border-box;
-}
-.car .hanger { position: absolute; left: -1px; top: 0; width: 2px; background: var(--own) }
-.car .cabin {
-  position: absolute; display: grid; place-items: center;
+.tube .grow { transform-box: fill-box; transform-origin: left center; animation: tube-grow .45s cubic-bezier(.45,0,.2,1) both }
+@keyframes tube-grow { from { transform: scaleX(0) } }
+.tube-flange { fill: var(--own); transform-box: fill-box; transform-origin: center; animation: flange-in .3s cubic-bezier(.3,1.6,.5,1) both }
+.tube-flange.far { animation-delay: .35s }
+@keyframes flange-in { from { transform: scaleY(0) } }
+.slider.inside { box-shadow: none; filter: brightness(.92) }
+.slider {
+  position: absolute; left: 0; top: 0; display: grid; place-items: center; will-change: transform;
   border: 2px solid transparent; border-radius: var(--rad); background: var(--surface);
   font: 700 16px/1 var(--tile); text-transform: uppercase; color: var(--ink);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, .4);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, .4);
 }
-.car.present .cabin { background: var(--present); color: var(--on-present) }
-.car.absent .cabin { background: var(--absent); color: var(--on-absent) }
-.car.moving .cabin { box-shadow: 0 8px 18px rgba(0, 0, 0, .5) }
-.car.dead .cabin { background: var(--absent); color: var(--soft); box-shadow: none }
-.car .wheel, .car .hanger { transition: opacity .2s }
-.car.loose .wheel, .car.loose .hanger { opacity: 0 }
+.slider.present { background: var(--present); color: var(--on-present) }
+.slider.absent { background: var(--absent); color: var(--on-absent) }
+.slider.dead { background: var(--absent); color: var(--soft); box-shadow: none }
 #board0 { position: relative; z-index: 2 }
 #board1 { position: relative; z-index: 1 }
 /* While tethering, only the two rows the cable joins stay bright. */
@@ -520,3 +520,14 @@ body.pouring #boards { z-index: 10 }
    tomorrow's queue doesn't spoil playing it. */
 .admin-spoiler { filter: blur(5px); transition: filter .15s }
 .admin-spoiler:hover, .admin-spoiler:focus { filter: none }
+
+/* The tether demo bar (/?demo=1, game.js startDemo). */
+.demo-bar {
+  position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 20;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+  max-width: calc(100% - 24px); padding: 8px 10px; border-radius: 12px;
+  background: var(--surface); border: 1.5px solid var(--own); box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+}
+.demo-bar .chip { min-height: 36px; text-transform: capitalize }
+.demo-bar .chip.on { border-color: var(--own); color: var(--own-text) }
+.demo-sep { font-size: 13px; color: var(--soft); margin-left: 6px }
