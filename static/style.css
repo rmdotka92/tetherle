@@ -216,11 +216,8 @@ body.pouring #boards { z-index: 10 }
   font-size: 14px; font-weight: 600;
 }
 
-/* The pour panel: only the tether button (or Tether/Cancel while picking). */
-.pour {
-  width: 100%; max-width: 420px; display: flex; justify-content: center;
-  padding: 10px 14px; background: var(--surface); border: 2px solid var(--line); border-radius: 14px; transition: opacity .25s;
-}
+/* The tether button (or Tether/Cancel while picking), with no panel around it. */
+.pour { display: flex; justify-content: center; margin-top: 8px; transition: opacity .25s }
 .pour.dim { opacity: .6 }
 .link-btn { border: 0; background: transparent; color: var(--link); font-weight: 700; padding: 0 12px }
 .pour-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center }
