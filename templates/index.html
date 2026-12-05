@@ -33,23 +33,14 @@
       <div id="flyers" aria-hidden="true"></div>
     </div>
 
+    {# Just the tether button: locked until Word 2 has pour_after rows, then it
+       lights up. Tether/Cancel replace it while a row is being picked. #}
     <section class="pour" id="pour" aria-label="The tether">
-      <div class="pour-head">
-        <span class="pour-title">Tether</span>
-        <span class="pour-status" id="pour-status"></span>
-        <button class="link-btn" id="pour-what" type="button">How does this work?</button>
-      </div>
-      <ol class="pour-steps" id="pour-steps">
-        <li data-step="1"><b>1</b><span>Pick a row</span></li>
-        <li data-step="2"><b>2</b><span>Confirm</span></li>
-        <li data-step="3"><b>3</b><span>Watch</span></li>
-      </ol>
       <div class="pour-btns">
-        <button class="btn-fun" id="pour-btn" type="button">Tether a row</button>
+        <button class="btn-fun" id="pour-btn" type="button">Tether locked</button>
         <button class="btn-fun big" id="pour-ok" type="button" hidden>Tether</button>
         <button class="btn-quiet" id="pour-cancel" type="button" hidden>Cancel</button>
       </div>
-      <p class="pour-hint" id="pour-hint"></p>
     </section>
 
     <div class="end" id="end" hidden></div>

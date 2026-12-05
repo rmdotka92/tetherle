@@ -28,7 +28,7 @@
   let anim = null; // {pending: [cols], emptied: [cols], keys: {}} while pouring
   let reveal = null; // {g, r}: the row to flip on the next draw
   let pop = null; // a column to pop on the next draw
-  let note = ""; // what the pour did, for the hint line
+  let note = ""; // what the pour did, shown in the message line once it lands
   let animToken = 0;
   let msgTimer = 0;
 
@@ -114,6 +114,7 @@
       }
       $("rows" + g).innerHTML = html;
       $("board" + g).classList.toggle("idle", g > state.active);
+      $("board" + g).classList.toggle("active", g === state.active && !state.over);
       const meta = $("meta" + g);
       if (g > state.active && !state.guesses[1].length) meta.textContent = "waiting";
       else if (solvedBoard(g)) meta.textContent = "solved in " + gs.length;
@@ -128,30 +129,15 @@
 
   function drawPour() {
     const box = $("pour");
-    const tb = $("pour-btn"), ok = $("pour-ok"), cb = $("pour-cancel"), hint = $("pour-hint");
+    const tb = $("pour-btn"), ok = $("pour-ok"), cb = $("pour-cancel");
     box.hidden = state.over;
     if (state.over) return;
     const ready = state.can_pour;
-    box.classList.toggle("dim", state.active === 0 && !state.pour);
-    const st = $("pour-status");
-    st.textContent = state.pour ? "Used" : state.active === 0 ? "After Word 1"
-      : state.guesses[1].length < state.pour_after ? "From row " + (state.pour_after + 1) : "Ready!";
-    st.classList.toggle("ready", ready && !anim);
-    let step = 0;
-    if (state.pour && !anim) step = 4;
-    else if (anim) step = 3;
-    else if (ui === "confirm") step = 2;
-    else if (ui === "pick" || ready) step = 1;
-    document.querySelectorAll("#pour-steps li").forEach((li) => {
-      const n = Number(li.dataset.step);
-      li.classList.toggle("on", n === step);
-      li.classList.toggle("done", n < step);
-    });
+    box.classList.toggle("dim", !ready && ui === "play" && !anim);
     tb.classList.toggle("ready", ready && ui === "play" && !anim);
     tb.classList.toggle("big", ready);
     if (anim) {
       tb.hidden = ok.hidden = cb.hidden = true;
-      hint.textContent = "Tethering…";
       return;
     }
     tb.hidden = ui !== "play";
@@ -159,22 +145,7 @@
     cb.hidden = ui === "play";
     tb.disabled = !ready || busy;
     tb.textContent = state.pour ? "Tether used" : ready ? "🚡 Tether a row!" : "Tether locked";
-    if (ui === "pick") {
-      hint.textContent = "Tap a Word 1 row. The outlined letters ride the tether.";
-    } else if (ui === "confirm") {
-      const w = state.guesses[0][pick];
-      const letters = [...new Set(state.pour_cols[pick].map((i) => w[i].toUpperCase()))];
-      hint.textContent = "Send " + letters.join(", ") + " across to Word 2?";
-      ok.textContent = "🚡 Tether row " + (pick + 1) + "!";
-    } else if (state.pour && lockedCols().length) {
-      hint.textContent = (note ? note + " " : "") + "Fill in the rest.";
-    } else if (state.pour) {
-      hint.textContent = note || "Tether used.";
-    } else if (state.active === 1) {
-      hint.textContent = ready ? "Tap Tether, then pick a Word 1 row." : "Play " + state.pour_after + " rows of Word 2 first.";
-    } else {
-      hint.textContent = "Any Word 1 row can be tethered later.";
-    }
+    if (ui === "confirm") ok.textContent = "🚡 Tether row " + (pick + 1) + "!";
   }
 
   function keyStates() {
@@ -310,7 +281,7 @@
   function startPick() {
     if (DEMO || !state.can_pour || busy) return;
     ui = "pick";
-    msg("");
+    msg("Tap a Word 1 row to tether it");
     draw();
   }
 
@@ -349,7 +320,7 @@
         const typed = buf.slice();
         resetBuf();
         typed.forEach((c, i) => { if (c && !isLocked(i)) buf[i] = c; });
-        if (REDUCED) { draw(); return; }
+        if (REDUCED) { msg(note, "ok", 4000); note = ""; draw(); return; }
         anim = { pending: lockedCols(), emptied: [], keys: {} };
         draw();
         runPour();
@@ -384,6 +355,7 @@
     anim = null;
     $("flyers").innerHTML = "";
     cleanupPour();
+    if (note) { msg(note, "ok", 4000); note = ""; }
     draw();
   }
 
@@ -906,7 +878,6 @@
   $("pour-btn").addEventListener("click", (e) => { e.currentTarget.blur(); startPick(); });
   $("pour-cancel").addEventListener("click", (e) => { e.currentTarget.blur(); cancelPick(); });
   $("pour-ok").addEventListener("click", (e) => { e.currentTarget.blur(); confirmPour(); });
-  $("pour-what").addEventListener("click", (e) => { e.currentTarget.blur(); openDialog("pour-help"); });
   if ($("new-practice")) $("new-practice").addEventListener("click", newPractice);
   document.querySelectorAll("dialog").forEach((d) => {
     // A click on the backdrop lands on the <dialog> element itself.
