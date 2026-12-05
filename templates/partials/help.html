@@ -1,7 +1,7 @@
 {# "How to play": the ? button in the top bar opens this dialog (static/help.js),
    and on the game page it opens by itself on a player's first visit.
    A native <dialog>, so Esc closes it and focus stays inside while open.
-   One short headed chunk per page (How to play, The tether, Good to know),
+   One short headed chunk per page (How to play, The tether),
    swiped through like a card deck, so nobody faces a wall of rules. #}
 <button id="help-open" class="icon-btn" type="button" aria-label="How to play" title="How to Play?" aria-haspopup="dialog">
   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1"></path><path d="M12 17.6v.1"></path></svg>
@@ -20,32 +20,22 @@
   <div id="help-pages" class="help-pages" tabindex="-1">
     <section class="help-page" aria-labelledby="help-steps">
       <h3 id="help-steps">How to play</h3>
-      <ol class="help-steps">
-        <li><b>Two words.</b> Solve Word 1 in 6 tries, then Word 2 in 5. Type a five-letter word and press Enter.</li>
-        <li><b>Colours, as in Wordle.</b> <i class="c-correct">Green</i>: right letter, right spot. <i class="c-present">Yellow</i>: in the word, wrong spot. Grey: not in the word.</li>
-        <li><b>One loan.</b> Once per game, from Word 2's third row, you can tether one of your Word 1 rows to Word 2.</li>
-        <li><b>Solve both</b> to win.</li>
-      </ol>
+      <ul class="help-bullets">
+        <li>Solve <b>Word 1</b> in 6 tries, then <b>Word 2</b> in 5.</li>
+        <li>Wordle rules apply.</li>
+        <li><b>Tether</b> can be used when solving Word 2 (optional, once per game, only after 2 failed guesses).</li>
+        <li>Only non-green letters of tethered row can be transferred over.</li>
+      </ul>
     </section>
 
     {# The worked tether, the same one as the tether explainer in index.html. #}
     <section class="help-page" aria-labelledby="help-example-title">
       <h3 id="help-example-title">The tether</h3>
-      <p class="cap">Pick a Word 1 row. A tether carries its non-green letters across to Word 2. Say you pick SMART and Word 2 is CHEST:</p>
-      <div class="demo" aria-hidden="true"><div class="tile absent">s</div><div class="tile absent">m</div><div class="tile absent">a</div><div class="tile present">r</div><div class="tile absent">t</div></div>
+      <p class="cap">Say Word 1 is PLANT, Word 2 is CHEST, and you tether to the SAINT row from grid 1:</p>
+      <div class="demo" aria-hidden="true"><div class="tile absent will-pour">s</div><div class="tile present will-pour">a</div><div class="tile absent will-pour">i</div><div class="tile correct stay">n</div><div class="tile correct stay">t</div></div>
       <div class="demo-arrow" aria-hidden="true">&#8595;</div>
-      <div class="demo" aria-hidden="true"><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile correct">s</div><div class="tile correct">t</div></div>
-      <p class="cap"><b>S and T</b> are in CHEST, so they lock in green where they belong. <b>M, A and R</b> aren't, so they drop off the tether and turn grey on the keyboard.</p>
-    </section>
-
-    <section class="help-page" aria-labelledby="help-more">
-      <h3 id="help-more">Good to know</h3>
-      <ul class="help-bullets">
-        <li><b>Green letters stay behind.</b> They belong to Word 1, so they don't ride the tether.</li>
-        <li><b>The locked letters</b> sit in your next Word 2 row; type the rest around them.</li>
-        <li><b>The tether is optional.</b> Your result shows whether you used it (🚡).</li>
-        <li><b>A new pair every day</b> at midnight, German time. Practice games are unlimited and don't count.</li>
-      </ul>
+      <div class="demo" aria-hidden="true"><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile correct">s</div><div class="tile"></div></div>
+      <p class="cap"><b>N and T</b> are green, so they stay behind, even though CHEST has a T. <b>S, A and I</b> ride the tether: S is in CHEST, so it locks in green where it belongs. A and I aren't, so they drop off and turn grey on the keyboard.</p>
     </section>
   </div>
 

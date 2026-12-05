@@ -134,16 +134,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .msg.bad { color: var(--bad) }
 
 #boards { position: relative; display: grid; grid-template-columns: auto auto; column-gap: var(--gutter); justify-content: center }
-.board { border-radius: 10px; outline: 2px solid transparent; outline-offset: 6px; transition: opacity .25s, outline-color .3s, background-color .3s, box-shadow .3s }
+.board { transition: opacity .25s }
 .board.idle { opacity: .45 }
-/* The board being played glows a little; it doesn't move anything (outline + shadow, no padding). */
-.board.active {
-  outline-color: color-mix(in srgb, var(--ok) 50%, transparent);
-  background-color: color-mix(in srgb, var(--ok) 6%, transparent);
-  box-shadow: 0 0 20px 4px color-mix(in srgb, var(--ok) 15%, transparent);
+/* The board being played glows a little: a soft oval of light behind its tiles
+   (no box, no edges), drawn by a pseudo-element so nothing moves. */
+.board .rows { position: relative }
+.board .rows::before {
+  content: ""; position: absolute; inset: -40px -44px; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--ok) 6%, transparent) 55%, transparent);
+  opacity: 0; transition: opacity .3s;
 }
+.board.active .rows::before { opacity: 1 }
+/* The glow may reach past the screen edge on phones; never let it add a sideways scroll. */
+body:has(#boards) { overflow-x: clip }
 .board.active h2 span { color: var(--ok) }
-body.pouring .board.active { outline-color: transparent; background-color: transparent; box-shadow: none }
+body.pouring .board.active .rows::before { opacity: 0 }
 .board h2 {
   margin: 0 0 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 6px;
   font: 700 12px/1 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--soft);
@@ -501,6 +506,7 @@ body.pouring #boards { z-index: 10 }
 .dg-more a { color: inherit }
 
 /* Colour words in How to play. */
+.help-bullets b { color: var(--ink) }
 .help-steps i.c-correct { color: var(--correct) }
 .help-steps i.c-present { color: var(--present) }
 .help-page .demo { margin: 10px 0 }

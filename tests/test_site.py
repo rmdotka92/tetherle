@@ -31,7 +31,7 @@ def test_how_to_play_is_in_the_top_bar_everywhere(client, central, path):
         sso_login(client, central)
     html = client.get(path).text
     assert 'title="How to Play?"' in html and '<dialog id="help"' in html
-    assert "Green letters stay behind" in html  # the dialog is on every page
+    assert "Only non-green letters of tethered row" in html  # the dialog is on every page
 
 
 def test_healthz(client):
